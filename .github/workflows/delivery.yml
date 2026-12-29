@@ -1,0 +1,41 @@
+name: Delivery
+# dev push:  run every check, then build and publish one candidate for dev.
+# main push: promote the candidate that was already observed on dev. No build.
+# The trusted workflows are pinned to a full commit SHA that Google Cloud also
+# checks. They run on GitHub-hosted runners and use short-lived keyless access;
+# this repository stores no cloud credentials.
+on:
+  push:
+    branches: [dev, main]
+permissions: {}
+jobs:
+  ci:
+    if: github.ref == 'refs/heads/dev'
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+  secret-changes:
+    if: github.ref == 'refs/heads/dev'
+    uses: ./.github/workflows/secret-changes.yml
+    permissions:
+      contents: read
+  publish:
+    if: github.ref == 'refs/heads/dev'
+    needs: [ci, secret-changes]
+    uses: ioh-cloud/delivery-workflows/.github/workflows/publish.yml@2eaebe69b7732c1a63774eea493d4d439fcf7a8f
+    permissions:
+      contents: read
+      pull-requests: read
+      id-token: write
+    with:
+      app: tando
+  promote:
+    if: github.ref == 'refs/heads/main'
+    uses: ioh-cloud/delivery-workflows/.github/workflows/promote.yml@2eaebe69b7732c1a63774eea493d4d439fcf7a8f
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+      id-token: write
+    with:
+      app: tando
