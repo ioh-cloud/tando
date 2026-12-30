@@ -6,7 +6,8 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
-from auth import router as auth_router, session_info, check_origin
+import os
+from auth import router as auth_router, session_info, check_origin, get_session_store
 from fastapi import HTTPException
 from dotenv import load_dotenv
 
@@ -27,16 +28,23 @@ log = logging.getLogger("tando")
 
 async def evaluator_loop():
     interval = max(15, get_settings().tando_evaluator_interval_seconds)
+    worker_id = f"{os.getpid()}"
+    lock_ttl = max(30, interval - 5)
     while True:
-        try:
-            await run_in_threadpool(alerting.tick)
-        except Exception:
-            log.exception("evaluator tick failed")
-        try:
-            # Always-on AI Insights: re-learn baselines and detect anomalies across all telemetry.
-            await run_in_threadpool(insights.maybe_scan, 110)
-        except Exception:
-            log.exception("insights scan failed")
+        store_backend = get_session_store()
+        if store_backend.acquire_lock("evaluator", worker_id, ttl_seconds=lock_ttl):
+            try:
+                try:
+                    await run_in_threadpool(alerting.tick)
+                except Exception:
+                    log.exception("evaluator tick failed")
+                try:
+                    # Always-on AI Insights: re-learn baselines and detect anomalies across all telemetry.
+                    await run_in_threadpool(insights.maybe_scan, 110)
+                except Exception:
+                    log.exception("insights scan failed")
+            finally:
+                store_backend.release_lock("evaluator", worker_id)
         await asyncio.sleep(interval)
 
 

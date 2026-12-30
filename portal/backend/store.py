@@ -16,6 +16,27 @@ from sql_compat import is_postgres_backend, qmark_to_pyformat
 _lock = threading.RLock()
 _conn: sqlite3.Connection | None = None
 _pg_dsn: str = ""
+_pg_pool = None
+
+
+@contextmanager
+def _pg_conn():
+    """Borrow a pooled Postgres connection when psycopg_pool is installed, else connect directly."""
+    global _pg_pool
+    dsn = _pg_dsn or get_settings().tando_postgres_dsn
+    if _pg_pool is None:
+        try:
+            from psycopg_pool import ConnectionPool
+            _pg_pool = ConnectionPool(dsn, min_size=1, max_size=8, open=True)
+        except Exception:
+            _pg_pool = False
+    if _pg_pool:
+        with _pg_pool.connection() as conn:
+            yield conn
+    else:
+        import psycopg
+        with psycopg.connect(dsn) as conn:
+            yield conn
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS monitors (
@@ -151,9 +172,8 @@ def _db() -> sqlite3.Connection:
 @contextmanager
 def transaction():
     if _use_postgres():
-        import psycopg
-
-        with psycopg.connect(_pg_dsn or get_settings().tando_postgres_dsn, autocommit=False) as pconn:
+        with _pg_conn() as pconn:
+            pconn.autocommit = False
             yield pconn
             pconn.commit()
         return
@@ -183,11 +203,10 @@ def _row(row: sqlite3.Row | dict | None) -> dict | None:
 
 def rows(sql: str, params: tuple | list = ()) -> list[dict]:
     if _use_postgres():
-        import psycopg
         from psycopg.rows import dict_row
 
-        with psycopg.connect(_pg_dsn or get_settings().tando_postgres_dsn, row_factory=dict_row) as pconn:
-            with pconn.cursor() as cur:
+        with _pg_conn() as pconn:
+            with pconn.cursor(row_factory=dict_row) as cur:
                 cur.execute(qmark_to_pyformat(sql), tuple(params))
                 return [_row(r) for r in cur.fetchall()]
     with _lock:
@@ -196,11 +215,10 @@ def rows(sql: str, params: tuple | list = ()) -> list[dict]:
 
 def one(sql: str, params: tuple | list = ()) -> dict | None:
     if _use_postgres():
-        import psycopg
         from psycopg.rows import dict_row
 
-        with psycopg.connect(_pg_dsn or get_settings().tando_postgres_dsn, row_factory=dict_row) as pconn:
-            with pconn.cursor() as cur:
+        with _pg_conn() as pconn:
+            with pconn.cursor(row_factory=dict_row) as cur:
                 cur.execute(qmark_to_pyformat(sql), tuple(params))
                 return _row(cur.fetchone())
     with _lock:
@@ -216,7 +234,8 @@ def execute(sql: str, params: tuple | list = ()) -> int:
         wants_id = pg_sql.lstrip().upper().startswith("INSERT") and "RETURNING" not in pg_sql.upper()
         if wants_id:
             pg_sql = f"{pg_sql} RETURNING id"
-        with psycopg.connect(_pg_dsn or get_settings().tando_postgres_dsn, autocommit=True) as pconn:
+        with _pg_conn() as pconn:
+            pconn.autocommit = True
             with pconn.cursor() as cur:
                 cur.execute(pg_sql, tuple(params))
                 if wants_id:

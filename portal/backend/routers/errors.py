@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Query
+from config import get_settings
 from db import ro_rows
+from masking import mask
 
 router = APIRouter()
 
@@ -58,6 +60,10 @@ def error_groups(
     groups.sort(key=lambda g: int(g.get("events") or 0), reverse=True)
     groups = groups[:limit]
 
+    if get_settings().mask_sensitive_data:
+        for g in groups:
+            if isinstance(g.get("signature"), str):
+                g["signature"] = mask(g["signature"])
     total_events = sum(int(g.get("events") or 0) for g in groups)
     services = sorted({str(g.get("service") or "unknown") for g in groups})
     return {

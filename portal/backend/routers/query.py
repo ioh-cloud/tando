@@ -4,7 +4,9 @@ from __future__ import annotations
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
+from config import get_settings
 from db import ro_rows
+from masking import mask
 from tandoql import FIELD_MAPS, compile_tandoql
 
 router = APIRouter()
@@ -62,6 +64,11 @@ def execute_query(req: TandoQLRequest):
         LIMIT {req.limit}
     """
     rows = ro_rows(sql, compiled.params)
+    if get_settings().mask_sensitive_data:
+        rows = [
+            {k: (mask(v) if isinstance(v, str) else v) for k, v in r.items()}
+            for r in rows
+        ]
     return {
         "signal": compiled.signal,
         "where_sql": compiled.where_sql,
