@@ -6,7 +6,7 @@ import {
   MessageSquareCode,
   BrainCircuit,
   ShieldAlert, X,
-  LayoutDashboard, Boxes, Waypoints, ScrollText, LineChart, Server, Globe, BellRing, Radio, Target, ShieldCheck, Database, Sparkles, Terminal,
+  LayoutDashboard, Boxes, Waypoints, ScrollText, LineChart, Server, Globe, BellRing, Radio, Target, ShieldCheck, Database, Sparkles, Terminal, Bug,
 } from 'lucide-react';
 import { HealthState } from '../hooks/useHealthCheck';
 
@@ -25,6 +25,7 @@ export default function Sidebar({ currentPage, onPageChange, health, mobileOpen,
     { id: 'traces', label: 'Traces', group: 'Observe', icon: Waypoints },
     { id: 'logs', label: 'Logs', group: 'Observe', icon: ScrollText },
     { id: 'tandoql', label: 'TandoQL', group: 'Observe', icon: Terminal },
+    { id: 'errors', label: 'Error Tracking', group: 'Observe', icon: Bug },
     { id: 'metrics', label: 'Metrics', group: 'Observe', icon: LineChart },
     { id: 'infra', label: 'Infrastructure', group: 'Observe', icon: Server },
     { id: 'synthetics', label: 'Synthetics', group: 'Observe', icon: Globe },

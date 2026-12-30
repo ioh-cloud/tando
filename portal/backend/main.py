@@ -19,6 +19,7 @@ from routers import apm, explorer, infra, monitors, slos, synthetics, security, 
 from routers import insights as insights_router
 from routers import query as query_router
 from routers import genai as genai_router
+from routers import errors as errors_router
 
 load_dotenv()
 log = logging.getLogger("tando")
@@ -129,6 +130,7 @@ app.include_router(security.router,    prefix="/api/security",    tags=["Securit
 app.include_router(usage.router,       prefix="/api/usage",       tags=["Usage"])
 app.include_router(query_router.router, prefix="/api/query",      tags=["TandoQL"])
 app.include_router(genai_router.router, prefix="/api/genai",      tags=["GenAI Observability"])
+app.include_router(errors_router.router, prefix="/api/errors",    tags=["Error Tracking"])
 
 
 @app.get("/")
