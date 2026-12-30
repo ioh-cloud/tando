@@ -97,7 +97,7 @@ def _login(credentials: Credentials, request: Request, response: Response):
     digest = lambda value: hashlib.sha256(value.encode()).digest()
     accounts = [(settings.portal_username, settings.portal_password, "admin")]
     if (
-        not settings.tando_local_login_owner_only
+        settings.tando_local_login_owner_only is not True
         and settings.portal_viewer_username
         and settings.portal_viewer_password
     ):
