@@ -21,5 +21,6 @@ drain3==0.9.11
 cachetools==4.2.1
 
 # Phase 1 — Multi-worker state, Redis sessions & Keycloak OIDC
-psycopg[binary]==3.2.3
+psycopg==3.2.3
+psycopg-binary==3.2.3
 redis==5.2.1
