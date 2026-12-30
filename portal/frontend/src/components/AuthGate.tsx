@@ -24,7 +24,16 @@ export default function AuthGate({ children }: { children: ReactNode }) {
       return response;
     };
     originalFetch('/api/auth/session', { cache: 'no-store' })
-      .then(async response => { if (response.ok) setUsername((await response.json()).username); })
+      .then(async response => { if (response.ok) {
+          const data = await response.json();
+          const nextParam = new URLSearchParams(window.location.search).get('next') || '';
+          if (window.location.pathname === '/login' || window.location.pathname === '/login/') {
+            const target = nextParam.startsWith('/') && !nextParam.startsWith('//') ? nextParam : '/portal';
+            window.location.replace(target);
+            return;
+          }
+          setUsername(data.username);
+        } })
       .catch(() => setError('Unable to connect. Please try again.'))
       .finally(() => setChecking(false));
     return () => { window.fetch = originalFetch; };
@@ -51,6 +60,10 @@ export default function AuthGate({ children }: { children: ReactNode }) {
         window.location.assign(nextParam);
         return;
       }
+      if (window.location.pathname === '/login' || window.location.pathname === '/login/') {
+        window.location.assign('/portal');
+        return;
+      }
       setUsername(data.username);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to connect. Please try again.');
@@ -64,6 +77,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
       if (!response.ok) throw new Error();
       setUsername(null);
       setError('');
+      if (window.location.pathname.startsWith('/portal')) { window.location.assign('/login'); }
     } catch { setError('Unable to sign out. Please try again.'); }
     finally { setBusy(false); }
   }

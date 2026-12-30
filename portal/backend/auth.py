@@ -210,7 +210,7 @@ def oidc_callback(code: str, state: str, request: Request, response: Response):
         {"username": username, "role": role, "oidc_sub": claims.get("sub", ""), "exp": now + TTL},
         TTL,
     )
-    redirect = RedirectResponse("/", status_code=302)
+    redirect = RedirectResponse("/portal", status_code=302)
     redirect.set_cookie(
         COOKIE, token, max_age=TTL, httponly=True,
         secure=settings.portal_cookie_secure, samesite="strict", path="/",
