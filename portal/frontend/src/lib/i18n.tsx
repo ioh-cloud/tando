@@ -101,6 +101,7 @@ export const NAV_LABELS_ID: Record<string, string> = {
   metrics: 'Metrik',
   infra: 'Infrastruktur',
   synthetics: 'Sintetik',
+  rum: 'Pengguna Nyata (RUM)',
   insights: 'Feed Wawasan AI',
   genai: 'GenAI / LLM',
   predictive: 'Prediksi Kapasitas',
@@ -129,6 +130,7 @@ export const PAGE_TITLES_ID: Record<string, string> = {
   usage: 'Penggunaan Data & Retensi',
   tandoql: 'Penjelajah TandoQL',
   errors: 'Kotak Masuk Error',
+  rum: 'Monitoring Pengguna Nyata (RUM)',
   genai: 'Observability GenAI / LLM',
   insights: 'Wawasan AI',
   predictive: 'Prediksi Kapasitas',
@@ -139,6 +141,7 @@ export const PAGE_TITLES_ID: Record<string, string> = {
 
 export const PAGE_DESC_ID: Record<string, string> = {
   tandoql: 'Bahasa kueri terpadu yang aman dan terparameterisasi untuk trace, log, dan metrik.',
+  rum: 'Core Web Vitals (LCP, INP, CLS, TTFB), tampilan halaman, dan error JS browser.',
   errors: 'Kotak masuk pelacakan error terpadu yang mengelompokkan exception trace dan log ERROR dengan tautan trace sampel.',
   genai: 'Monitoring OpenTelemetry gen_ai.* untuk penggunaan token, latensi, error, dan estimasi biaya USD.',
   insights: 'Anomali terdeteksi otomatis di setiap layanan, log, dan host — dikorelasikan menjadi cerita dengan kemungkinan sumber masalah.',
