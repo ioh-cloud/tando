@@ -121,7 +121,7 @@ export default function Sidebar({ currentPage, onPageChange, health, mobileOpen,
           className="mb-4 w-full flex items-center gap-2.5 px-3.5 py-2 rounded-xl border border-border-medium bg-surface-card hover:border-indosat-magenta hover:text-indosat-magenta text-xs font-bold text-text-secondary transition-colors"
         >
           <BookOpen className="w-4 h-4 flex-shrink-0" />
-          <span>{t('Internal Docs', 'Dokumentasi Internal')}</span>
+          <span>{t('Technical Docs', 'Dokumentasi Teknis')}</span>
         </a>
         <img className="sidebar-business-logo" src="/indosat-business.png" alt="Indosat Business" width="2306" height="805" />
         <div className="flex items-center gap-2.5 font-semibold text-xs text-text-secondary select-none">

@@ -363,7 +363,7 @@ function Dashboard() {
               <Search className="w-3.5 h-3.5" /> <span>{t('Search…', 'Cari…')}</span> <kbd className="text-[10px] font-mono px-1 rounded bg-white border border-border-subtle">⌘K</kbd>
             </button>
             <a href="https://tando.iohtechco.com/docs/internal/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border-medium bg-surface-card hover:border-indosat-magenta hover:text-indosat-magenta text-xs font-bold text-text-secondary transition-colors whitespace-nowrap">
-              <BookOpen className="w-3.5 h-3.5" /> <span>{t('Internal Docs', 'Docs Internal')}</span>
+              <BookOpen className="w-3.5 h-3.5" /> <span>{t('Technical Docs', 'Docs Teknis')}</span>
             </a>
             <LanguageToggle />
             <img className="hidden xl:block w-[126px] h-auto" src="/indosat-business.png" alt="Indosat Business" width="2306" height="805" />
