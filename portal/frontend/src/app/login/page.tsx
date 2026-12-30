@@ -35,6 +35,7 @@ import { PredictiveSummary } from '../../types/otel';
 import { HelpCircle, RefreshCw, Menu, ChevronRight, Activity } from 'lucide-react';
 
 import AuthGate from '../../components/AuthGate';
+import { LanguageToggle, PAGE_DESC_ID, PAGE_TITLES_ID, useI18n } from '../../lib/i18n';
 
 const apiBase = '/api';
 
@@ -43,6 +44,7 @@ export default function Home() {
 }
 
 function Dashboard() {
+  const { lang, t } = useI18n();
   const [currentPage, setCurrentPage] = useState<string>('overview');
   const [pageParams, setPageParams] = useState<Record<string, string>>({});
   const navigate = (page: string, params: Record<string, string> = {}) => {
@@ -311,9 +313,9 @@ function Dashboard() {
         <header className="h-[68px] border-b border-border-subtle bg-surface-card/95 px-5 md:px-8 flex items-center justify-between flex-shrink-0 select-none">
           <div className="flex items-center gap-3 min-w-0">
             <button className="lg:hidden p-2 -ml-2 rounded-lg hover:bg-surface-hover" aria-label="Open navigation" onClick={() => setMobileNavOpen(true)}><Menu className="w-5 h-5" /></button>
-            <span className="text-xs font-bold text-text-tertiary hidden sm:inline">Workspace</span>
+            <span className="text-xs font-bold text-text-tertiary hidden sm:inline">{t('Workspace', 'Ruang Kerja')}</span>
             <ChevronRight className="w-3.5 h-3.5 text-text-tertiary hidden sm:inline" />
-            <span className="text-sm font-bold text-text-primary truncate">{getPageHeaderTitle()}</span>
+            <span className="text-sm font-bold text-text-primary truncate">{lang === 'id' ? (PAGE_TITLES_ID[currentPage] || getPageHeaderTitle()) : getPageHeaderTitle()}</span>
           </div>
 
           <div className="flex items-center gap-4">
@@ -328,6 +330,7 @@ function Dashboard() {
                 <span>Refresh stats</span>
               </button>
             )}
+            <LanguageToggle />
             <img className="hidden xl:block w-[126px] h-auto" src="/indosat-business.png" alt="Indosat Business" width="2306" height="805" />
           </div>
         </header>
@@ -338,10 +341,10 @@ function Dashboard() {
             <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <div className="flex items-center gap-2 mb-2 text-[11px] font-extrabold uppercase tracking-[0.16em] text-indosat-magenta"><Activity className="w-3.5 h-3.5" /> Operations intelligence</div>
-                <h1 className="text-2xl md:text-[32px] leading-tight font-extrabold tracking-tight text-text-primary">{getPageHeaderTitle()}</h1>
-                <p className="mt-2 text-sm text-text-secondary">{pageDescriptions[currentPage]}</p>
+                <h1 className="text-2xl md:text-[32px] leading-tight font-extrabold tracking-tight text-text-primary">{lang === 'id' ? (PAGE_TITLES_ID[currentPage] || getPageHeaderTitle()) : getPageHeaderTitle()}</h1>
+                <p className="mt-2 text-sm text-text-secondary">{lang === 'id' ? (PAGE_DESC_ID[currentPage] || pageDescriptions[currentPage]) : pageDescriptions[currentPage]}</p>
               </div>
-              <div className="flex items-center gap-2 self-start rounded-full border border-border-medium bg-white px-3 py-1.5 text-xs font-bold text-text-secondary"><span className={`w-2 h-2 rounded-full ${health === 'ok' ? 'bg-status-ok' : health === 'checking' ? 'bg-status-warning' : 'bg-status-error'}`} /> {health === 'ok' ? 'Systems connected' : health === 'checking' ? 'Checking connection' : 'Connection issue'}</div>
+              <div className="flex items-center gap-2 self-start rounded-full border border-border-medium bg-white px-3 py-1.5 text-xs font-bold text-text-secondary"><span className={`w-2 h-2 rounded-full ${health === 'ok' ? 'bg-status-ok' : health === 'checking' ? 'bg-status-warning' : 'bg-status-error'}`} /> {health === 'ok' ? t('Systems connected', 'Sistem terhubung') : health === 'checking' ? t('Checking connection', 'Memeriksa koneksi') : t('Connection issue', 'Gangguan koneksi')}</div>
             </div>
             {renderActiveTab()}
           </div>

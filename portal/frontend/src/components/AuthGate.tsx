@@ -2,8 +2,10 @@
 
 import { FormEvent, ReactNode, useEffect, useState } from 'react';
 import { ArrowRight, Activity, Eye, EyeOff, LockKeyhole, LogOut, ShieldCheck } from 'lucide-react';
+import { LanguageToggle, useI18n } from '../lib/i18n';
 
 export default function AuthGate({ children }: { children: ReactNode }) {
+  const { t } = useI18n();
   const [username, setUsername] = useState<string | null>(null);
   const [checking, setChecking] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -64,7 +66,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
   if (checking) return <main className="login-loading" role="status"><Activity aria-hidden="true" /> Connecting to Tando…</main>;
 
   if (username) return <>
-    <div className="session-bar"><span><ShieldCheck size={15} aria-hidden="true" /> Signed in as <strong>{username}</strong></span><button onClick={logout} disabled={busy}><LogOut size={15} aria-hidden="true" /> Sign out</button>{error && <span role="alert">{error}</span>}</div>
+    <div className="session-bar"><span><ShieldCheck size={15} aria-hidden="true" /> {t('Signed in as ', 'Masuk sebagai ')}<strong>{username}</strong></span><button onClick={logout} disabled={busy}><LogOut size={15} aria-hidden="true" /> {t('Sign out', 'Keluar')}</button>{error && <span role="alert">{error}</span>}</div>
     {children}
   </>;
 
@@ -83,10 +85,10 @@ export default function AuthGate({ children }: { children: ReactNode }) {
     <section className="login-form-panel" aria-labelledby="login-title">
       <div className="login-form-content">
         <div className="tando-logo-frame login-product-logo"><img src="/tando-logo.png" alt="Tando" width="2172" height="724" /></div>
-        <div className="login-lock"><LockKeyhole size={25} aria-hidden="true" /></div>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%", marginBottom: "8px" }}><div className="login-lock" style={{ margin: 0 }}><LockKeyhole size={25} aria-hidden="true" /></div><LanguageToggle /></div>
         <p className="login-eyebrow">YOUR OPERATIONS WORKSPACE</p>
-        <h2 id="login-title">Welcome to Tando.</h2>
-        <p className="login-intro">Sign in to access your observability dashboard.</p>
+        <h2 id="login-title">{t('Welcome to Tando.', 'Selamat datang di Tando.')}</h2>
+        <p className="login-intro">{t('Sign in to access your observability dashboard.', 'Masuk untuk mengakses dashboard observability Anda.')}</p>
         <form onSubmit={login}>
           <label htmlFor="username">Username</label>
           <input id="username" name="username" autoComplete="username" placeholder="Enter your username" required maxLength={256} disabled={busy} />
@@ -98,7 +100,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
         <p className="login-help">Need access? Contact your portal administrator. <a href="/">← Back to home</a></p>
         <div style={{ marginTop: "12px", textAlign: "center" }}>
           <a href="/api/auth/oidc/login" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "8px", width: "100%", padding: "11px 16px", borderRadius: "10px", border: "1px solid #cbd5e1", background: "#ffffff", color: "#0f172a", fontWeight: 700, fontSize: "13px", textDecoration: "none" }}>
-            <ShieldCheck size={16} aria-hidden="true" /> Sign in with Keycloak SSO
+            <ShieldCheck size={16} aria-hidden="true" /> {t('Sign in with Keycloak SSO', 'Masuk dengan Keycloak SSO')}
           </a>
         </div>
         <div className="login-security"><ShieldCheck size={16} aria-hidden="true" /> Authorized personnel only</div>

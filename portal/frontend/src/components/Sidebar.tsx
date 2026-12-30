@@ -9,6 +9,7 @@ import {
   LayoutDashboard, Boxes, Waypoints, ScrollText, LineChart, Server, Globe, BellRing, Radio, Target, ShieldCheck, Database, Sparkles, Terminal, Bug,
 } from 'lucide-react';
 import { HealthState } from '../hooks/useHealthCheck';
+import { GROUP_LABELS_ID, NAV_LABELS_ID, useI18n } from '../lib/i18n';
 
 interface SidebarProps {
   currentPage: string;
@@ -19,6 +20,7 @@ interface SidebarProps {
 }
 
 export default function Sidebar({ currentPage, onPageChange, health, mobileOpen, onClose }: SidebarProps) {
+  const { lang, t } = useI18n();
   const navItems = [
     { id: 'overview', label: 'Command Center', group: 'Overview', icon: LayoutDashboard },
     { id: 'apm', label: 'Services (APM)', group: 'Observe', icon: Boxes },
@@ -48,10 +50,10 @@ export default function Sidebar({ currentPage, onPageChange, health, mobileOpen,
 
   const getHealthText = () => {
     switch (health) {
-      case 'ok': return 'ClickHouse connected';
-      case 'error': return 'ClickHouse error';
-      case 'unreachable': return 'API unreachable';
-      case 'checking': default: return 'Checking...';
+      case 'ok': return t('ClickHouse connected', 'ClickHouse terhubung');
+      case 'error': return t('ClickHouse error', 'Error ClickHouse');
+      case 'unreachable': return t('API unreachable', 'API tidak terjangkau');
+      case 'checking': default: return t('Checking...', 'Memeriksa...');
     }
   };
 
@@ -75,9 +77,9 @@ export default function Sidebar({ currentPage, onPageChange, health, mobileOpen,
       {/* Navigation Groups */}
       <div className="flex-1 overflow-y-auto py-5">
         {groups.map(group => (
-          <div key={group} className="mb-5 px-4">
+          <div key={lang === 'id' ? (GROUP_LABELS_ID[group] || group) : group} className="mb-5 px-4">
             <div className="text-[10px] font-bold text-text-tertiary tracking-widest uppercase px-3 mb-2">
-              {group}
+              {lang === 'id' ? (GROUP_LABELS_ID[group] || group) : group}
             </div>
             <nav className="space-y-1">
               {navItems
@@ -97,7 +99,7 @@ export default function Sidebar({ currentPage, onPageChange, health, mobileOpen,
                       }`}
                     >
                       <Icon className={`w-4.5 h-4.5 flex-shrink-0 transition-opacity ${isActive ? 'opacity-100' : 'opacity-70'}`} />
-                      <span>{item.label}</span>
+                      <span>{lang === 'id' ? (NAV_LABELS_ID[item.id] || item.label) : item.label}</span>
                     </button>
                   );
                 })}
