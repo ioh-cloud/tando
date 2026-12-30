@@ -1,66 +1,708 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tando Docs</title>
-<meta name="description" content="Product documentation for Tando, the AIOps and observability platform from Indosat Business.">
-<link rel="stylesheet" href="assets/docs.css">
-<script src="assets/docs.js"></script>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tando Documentation — AIOps &amp; Observability Platform</title>
+<meta name="description" content="Official public documentation for Tando by Indosat Business: Observe, AI Insights, Respond, Govern, API Reference, and Product Roadmap." />
+<link rel="icon" href="/docs/assets/tando-logo.png" />
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-soft: #f1f5f9;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #475569;
+    --subtle: #64748b;
+    --accent: #e11d74;
+    --accent-soft: rgba(225, 29, 116, 0.10);
+    --teal: #0d9488;
+    --teal-soft: rgba(13, 148, 136, 0.12);
+    --blue: #2563eb;
+    --blue-soft: rgba(37, 99, 235, 0.10);
+    --amber: #d97706;
+    --amber-soft: rgba(217, 119, 6, 0.12);
+    --code-bg: #0f172a;
+    --code-fg: #e2e8f0;
+    --radius: 12px;
+  }
+  [data-theme="dark"] {
+    --bg: #0b1120;
+    --surface: #111a2e;
+    --surface-soft: #17223a;
+    --border: #243252;
+    --text: #e8eefc;
+    --muted: #a3b3d1;
+    --subtle: #7f92b5;
+    --accent: #f43f8e;
+    --accent-soft: rgba(244, 63, 142, 0.16);
+    --teal: #2dd4bf;
+    --teal-soft: rgba(45, 212, 191, 0.14);
+    --blue: #60a5fa;
+    --blue-soft: rgba(96, 165, 250, 0.14);
+    --amber: #fbbf24;
+    --amber-soft: rgba(251, 191, 36, 0.14);
+    --code-bg: #060a14;
+    --code-fg: #e2e8f0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+  }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    height: 64px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 24px; gap: 16px;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .topbar-logo { display: flex; align-items: center; gap: 10px; font-weight: 800; color: var(--text); }
+  .topbar-logo img { height: 28px; width: auto; display: block; }
+  .docs-tag {
+    font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 3px 8px; border-radius: 6px; background: var(--accent-soft); color: var(--accent);
+  }
+  .search-wrap { flex: 1; max-width: 400px; position: relative; }
+  .search-wrap input {
+    width: 100%; height: 38px; padding: 0 38px 0 14px;
+    border-radius: 10px; border: 1px solid var(--border);
+    background: var(--surface-soft); color: var(--text); font-size: 13px; outline: none;
+  }
+  .search-wrap input:focus { border-color: var(--accent); background: var(--surface); }
+  .search-kbd {
+    position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+    font-size: 11px; font-family: ui-monospace, monospace; color: var(--subtle);
+    border: 1px solid var(--border); border-radius: 5px; padding: 1px 6px;
+  }
+  .topbar-right { display: flex; align-items: center; gap: 10px; }
+  .pill-btn {
+    cursor: pointer; border: 1px solid var(--border); background: var(--surface);
+    color: var(--text); padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .pill-btn:hover { border-color: var(--accent); }
+  .lang-group {
+    display: inline-flex; border: 1px solid var(--border); border-radius: 999px; padding: 2px; background: var(--surface-soft);
+  }
+  .lang-group button {
+    cursor: pointer; border: none; background: transparent; color: var(--muted);
+    font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+  }
+  .lang-group button.active { background: var(--accent); color: #fff; }
+  .cta-link {
+    background: var(--accent); color: #fff !important; text-decoration: none !important;
+    padding: 7px 14px; border-radius: 9px; font-size: 12.5px; font-weight: 700;
+  }
+
+  .layout {
+    max-width: 1380px; margin: 0 auto;
+    display: grid; grid-template-columns: 270px minmax(0, 1fr);
+    gap: 32px; padding: 28px 24px 72px;
+  }
+  aside.sidebar {
+    position: sticky; top: 88px; align-self: start;
+    max-height: calc(100vh - 108px); overflow-y: auto; padding-right: 8px;
+  }
+  .nav-group { margin-bottom: 20px; }
+  .nav-group-title {
+    font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--subtle); padding: 0 10px 6px;
+  }
+  .nav-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 6px 10px; border-radius: 8px; font-size: 13px; color: var(--muted); font-weight: 500;
+  }
+  .nav-item:hover { background: var(--surface-soft); color: var(--text); text-decoration: none; }
+
+  .badge {
+    display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px;
+    font-size: 10px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap;
+  }
+  .b-live { background: var(--teal-soft); color: var(--teal); }
+  .b-soon { background: var(--amber-soft); color: var(--amber); }
+  .b-beta { background: var(--blue-soft); color: var(--blue); }
+
+  main article section {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 28px 30px; margin-bottom: 22px;
+    scroll-margin-top: 84px;
+  }
+  .hero {
+    background: linear-gradient(135deg, rgba(225,29,116,0.09), rgba(13,148,136,0.09)), var(--surface);
+  }
+  .hero h1 { font-size: 32px; line-height: 1.2; letter-spacing: -0.02em; margin-bottom: 10px; }
+  .hero p { color: var(--muted); font-size: 15.5px; max-width: 780px; }
+  h2 {
+    font-size: 21px; margin-bottom: 10px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  h3 { font-size: 15px; margin: 16px 0 6px; color: var(--text); }
+  p { color: var(--muted); font-size: 14.5px; margin-bottom: 10px; }
+  ul, ol { margin: 8px 0 12px 20px; color: var(--muted); font-size: 14.5px; }
+  li { margin-bottom: 5px; }
+
+  .card-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 14px; margin-top: 16px;
+  }
+  .mini-card {
+    border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 15px 16px; background: var(--surface-soft);
+  }
+  .mini-card h4 { font-size: 14px; margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .mini-card p { font-size: 13px; margin: 0; }
+
+  pre {
+    background: var(--code-bg); color: var(--code-fg);
+    border-radius: 11px; padding: 14px 16px; font-size: 12.5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    overflow-x: auto; margin: 12px 0;
+  }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px; background: var(--surface-soft); padding: 1px 6px; border-radius: 5px;
+    color: var(--text);
+  }
+  pre code { background: transparent; padding: 0; color: inherit; }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13.5px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--subtle); }
+  .callout {
+    border-left: 3px solid var(--blue); background: var(--blue-soft);
+    padding: 12px 15px; border-radius: 8px; font-size: 13.5px; color: var(--text); margin: 12px 0;
+  }
+  .callout.warn { border-left-color: var(--amber); background: var(--amber-soft); }
+  .hidden { display: none !important; }
+  footer {
+    text-align: center; color: var(--subtle); font-size: 12.5px; margin-top: 24px;
+  }
+  @media (max-width: 960px) {
+    .layout { grid-template-columns: 1fr; }
+    aside.sidebar { position: static; max-height: none; display: none; }
+    .search-wrap { display: none; }
+  }
+</style>
 </head>
 <body>
-<div class="layout">
-<nav class="toc" aria-label="On this page"></nav>
-<main>
-  <div class="hero">
-    <div class="eyebrow">Tando · Product documentation</div>
-    <h1>Tando documentation</h1>
-    <p><strong>Pahami sinyal, tangani lebih awal.</strong></p>
-    <p>Tando mengusung gagasan tanda: setiap sinyal operasional membawa informasi. Tando membantu tim memahami sinyal, mengenali gangguan, dan mengambil tindakan melalui AIOps.</p>
-    <p>Tando is the AIOps and observability platform from Indosat Business. It brings traces, logs, metrics and infrastructure signals into one workspace, then uses AI to forecast capacity, detect anomalies and explain incidents. These pages explain what it does and how to use it.</p>
-    <p><a href="https://tando.iohtechco.com/">Product homepage</a> · <a href="https://tando.iohtechco.com/login">Sign in to the portal</a></p>
+<header class="topbar">
+  <div class="topbar-left">
+    <a class="topbar-logo" href="/">
+      <img src="/docs/assets/tando-logo.png" alt="Tando" />
+    </a>
+    <span class="docs-tag">Docs</span>
   </div>
-
-  <section class="doc" id="documents">
-    <h2>Documents</h2>
-    <div class="grid navcards">
-      <a class="card" href="capabilities.html"><div class="kicker">1 · What it does</div><h3>Capabilities</h3><p>Product tour with live screens, and how each capability maps to what is available today.</p></a>
-      <a class="card" href="user-guide.html"><div class="kicker">2 · How to use it</div><h3>User guide</h3><p>Sign in, find your way around, handle an incident, and create monitors, SLOs and checks.</p></a>
-      <a class="card" href="resources.html"><div class="kicker">3 · Take away</div><h3>Resources</h3><p>Sales deck, endpoints, glossary and release history.</p></a>
+  <div class="search-wrap">
+    <input id="docSearch" type="search" placeholder="Search documentation…" />
+    <span class="search-kbd">/</span>
+  </div>
+  <div class="topbar-right">
+    <div class="lang-group" role="group" aria-label="Language">
+      <button type="button" data-lang="en" class="active">EN</button>
+      <button type="button" data-lang="id">ID</button>
     </div>
-  </section>
+    <button type="button" class="pill-btn" id="themeBtn">🌙</button>
+    <a class="cta-link" href="/login" data-en="Open Portal" data-id="Buka Portal">Open Portal</a>
+  </div>
+</header>
 
-  <section class="doc" id="glance">
-    <h2>At a glance</h2>
-    <div class="grid">
-      <div class="card stat"><b>3</b><span>signals in one place: traces, metrics and logs, through OpenTelemetry</span></div>
-      <div class="card stat"><b>17</b><span>portal pages in 5 groups: Overview, Observe, AI Insights, Respond, Govern</span></div>
-      <div class="card stat"><b>60 s</b><span>monitor and synthetic-check evaluation cycle</span></div>
-      <div class="card stat"><b>2</b><span>roles: admin (can change) and viewer (read-only)</span></div>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="nav-group">
+      <div class="nav-group-title" data-en="Getting Started" data-id="Mulai">Getting Started</div>
+      <a class="nav-item" href="#overview"><span data-en="Overview" data-id="Ringkasan">Overview</span></a>
+      <a class="nav-item" href="#architecture"><span data-en="Reference Architecture" data-id="Arsitektur Referensi">Reference Architecture</span></a>
+      <a class="nav-item" href="#quickstart"><span data-en="Quickstart (OTel)" data-id="Panduan Cepat">Quickstart (OTel)</span></a>
+      <a class="nav-item" href="#command-palette"><span data-en="Command Palette (⌘K)" data-id="Command Palette (⌘K)">Command Palette (⌘K)</span></a>
     </div>
-  </section>
+    <div class="nav-group">
+      <div class="nav-group-title" data-en="Observe" data-id="Amati">Observe</div>
+      <a class="nav-item" href="#apm"><span data-en="Services (APM)" data-id="Layanan (APM)">Services (APM)</span></a>
+      <a class="nav-item" href="#tandoql"><span data-en="TandoQL Explorer" data-id="TandoQL">TandoQL Explorer</span></a>
+      <a class="nav-item" href="#errors"><span data-en="Error Tracking" data-id="Pelacakan Error">Error Tracking</span></a>
+      <a class="nav-item" href="#containers"><span data-en="Containers & eBPF" data-id="Container & eBPF">Containers & eBPF</span></a>
+      <a class="nav-item" href="#rum"><span data-en="Real User (RUM)" data-id="Pengguna Nyata (RUM)">Real User (RUM)</span></a>
+      <a class="nav-item" href="#synthetics"><span data-en="Synthetics" data-id="Sintetik">Synthetics</span></a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title" data-en="AI Insights" data-id="Wawasan AI">AI Insights</div>
+      <a class="nav-item" href="#ai-insights"><span data-en="Insights & RCA" data-id="Wawasan & RCA">Insights & RCA</span></a>
+      <a class="nav-item" href="#genai"><span data-en="GenAI / LLM" data-id="GenAI / LLM">GenAI / LLM</span></a>
+      <a class="nav-item" href="#dataops"><span data-en="DataOps & SRE" data-id="DataOps & SRE">DataOps & SRE</span></a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title" data-en="Respond & Govern" data-id="Respons & Tata Kelola">Respond & Govern</div>
+      <a class="nav-item" href="#slos"><span data-en="SLOs & Burn Rate" data-id="SLO & Burn Rate">SLOs & Burn Rate</span></a>
+      <a class="nav-item" href="#security"><span data-en="Security & Masking" data-id="Keamanan & Masking">Security & Masking</span></a>
+      <a class="nav-item" href="#sso"><span data-en="Enterprise SSO" data-id="SSO Enterprise">Enterprise SSO</span><span class="badge b-soon">Soon</span></a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-title" data-en="Integrations & Roadmap" data-id="Integrasi & Roadmap">Integrations & Roadmap</div>
+      <a class="nav-item" href="#integrations"><span data-en="Data Ingestion (OTLP)" data-id="Ingesti Data (OTLP)">Data Ingestion (OTLP)</span></a>
+      <a class="nav-item" href="#roadmap"><span data-en="Coming Soon" data-id="Segera Hadir">Coming Soon</span><span class="badge b-soon">Soon</span></a>
+      <a class="nav-item" href="/docs/capabilities.html"><span data-en="Legacy Capabilities" data-id="Kapabilitas Lama">Legacy Capabilities</span></a>
+      <a class="nav-item" href="/docs/user-guide.html"><span data-en="User Guide" data-id="Panduan Pengguna">User Guide</span></a>
+    </div>
+  </aside>
 
-  <section class="doc" id="groups">
-    <h2>The five areas of the portal</h2>
-    <div class="table-wrap"><table>
-      <thead><tr><th>Area</th><th>Pages</th><th>Use it to…</th></tr></thead>
-      <tbody>
-        <tr><td>Overview</td><td>Command Center</td><td>See service health, active incidents, SLOs and recent changes on one screen.</td></tr>
-        <tr><td>Observe</td><td>Services (APM), Traces, Logs, Metrics, Infrastructure, Synthetics</td><td>Follow a request across services, search logs, explore metrics and watch hosts and endpoints.</td></tr>
-        <tr><td>AI Insights</td><td>Insights Feed, Forecasts, Anomaly Explorer, Root Cause Analysis, Tando Assistant</td><td>Always-on anomaly detection on every service, log stream and host, correlated into stories with a probable origin and AI analysis; plus forecasts, deep-dive detectors and plain-language questions.</td></tr>
-        <tr><td>Respond</td><td>Incidents, Monitors, SLOs, Events</td><td>Get one incident per problem, find the likely root cause, and track reliability against targets.</td></tr>
-        <tr><td>Govern</td><td>Security, Data Usage</td><td>Keep sensitive data masked, review the audit trail, and see data volume and retention.</td></tr>
-      </tbody>
-    </table></div>
-  </section>
+  <main>
+    <article>
+      <section class="hero" id="overview">
+        
+        <h1 data-en="Tando Observability & AIOps" data-id="Tando Observability & AIOps">Tando Observability &amp; AIOps</h1>
+        <p data-en="Understand the signal. Act before it breaks. Tando by Indosat Business unifies distributed traces, logs, metrics, browser experience, AI/LLM workloads, and data pipelines in one open, OpenTelemetry-native platform."
+           data-id="Pahami sinyal. Tangani lebih awal. Tando dari Indosat Business menyatukan distributed trace, log, metrik, pengalaman pengguna browser, workload AI/LLM, dan pipeline data dalam satu platform terbuka berbasis OpenTelemetry.">
+          Understand the signal. Act before it breaks. Tando by Indosat Business unifies distributed traces, logs, metrics, browser experience, AI/LLM workloads, and data pipelines in one open, OpenTelemetry-native platform.
+        </p>
+        <div class="card-grid">
+          <div class="mini-card">
+            <h4><span data-en="Observe" data-id="Amati">Observe</span></h4>
+            <p data-en="APM, Traces, Logs, TandoQL, Error Tracking, Metrics, Infrastructure, Containers & eBPF, Synthetics, and Browser RUM."
+               data-id="APM, Trace, Log, TandoQL, Pelacakan Error, Metrik, Infrastruktur, Container & eBPF, Sintetik, dan Browser RUM.">APM, Traces, Logs, TandoQL, Error Tracking, Metrics, Infrastructure, Containers &amp; eBPF, Synthetics, and Browser RUM.</p>
+          </div>
+          <div class="mini-card">
+            <h4><span data-en="AI Insights" data-id="Wawasan AI">AI Insights</span></h4>
+            <p data-en="Always-on anomaly detection, capacity forecasting, causal root cause analysis, GenAI/LLM monitoring, and DataOps."
+               data-id="Deteksi anomali otomatis, prediksi kapasitas, analisis akar masalah, monitoring GenAI/LLM, dan DataOps.">Always-on anomaly detection, capacity forecasting, causal root cause analysis, GenAI/LLM monitoring, and DataOps.</p>
+          </div>
+          <div class="mini-card">
+            <h4><span data-en="Respond" data-id="Respons">Respond</span></h4>
+            <p data-en="Monitors, alert convergence, incident timelines, approval-gated SRE runbooks, and Google SRE multi-window SLOs."
+               data-id="Monitor, konvergensi alert, linimasa insiden, runbook SRE berbasis persetujuan, dan SLO multi-window.">Monitors, alert convergence, incident timelines, approval-gated SRE runbooks, and Google SRE multi-window SLOs.</p>
+          </div>
+          <div class="mini-card">
+            <h4><span data-en="Govern" data-id="Tata Kelola">Govern</span></h4>
+            <p data-en="Automatic sensitive data masking, role-based access, full audit trails, and storage/retention visibility."
+               data-id="Masking data sensitif otomatis, akses berbasis peran, jejak audit lengkap, dan visibilitas retensi data.">Automatic sensitive data masking, role-based access, full audit trails, and storage/retention visibility.</p>
+          </div>
+        </div>
+      </section>
 
-  <section class="doc" id="internal">
-    <h2>Internal documentation</h2>
-    <div class="callout"><p><b>For the Tando team.</b> Architecture, topology, design, operations and engineering notes are in the <a href="internal/index.html">internal documentation</a>. It asks for the documentation sign-in; ask the platform administrator for access.</p></div>
-  </section>
+      <section id="why-tando" style="background:linear-gradient(135deg, rgba(13,148,136,0.10), rgba(225,29,116,0.08)), var(--surface); border-color:rgba(225,29,116,0.28);">
+        <h2>
+          <span data-en="Why Teams Choose Tando" data-id="Mengapa Tim Memilih Tando">Why Teams Choose Tando</span>
+          
+        </h2>
+        <p style="font-size:15.5px; color:var(--text); font-weight:600; max-width:780px;"
+           data-en="Stop juggling fragmented monitoring tools and unpredictable observability bills. Tando delivers Datadog-grade clarity on open standards—ready for cloud-native apps, AI/LLM workloads, and enterprise data pipelines."
+           data-id="Hentikan kerumitan berpindah-pindah tool monitoring dan tagihan observability yang tidak terprediksi. Tando menghadirkan visibilitas sekelas platform global di atas standar terbuka—siap untuk aplikasi cloud-native, workload AI/LLM, dan pipeline data enterprise.">
+          Stop juggling fragmented monitoring tools and unpredictable observability bills. Tando delivers Datadog-grade clarity on open standards—ready for cloud-native apps, AI/LLM workloads, and enterprise data pipelines.
+        </p>
+        <div class="card-grid" style="margin-bottom:18px;">
+          <div class="mini-card">
+            <h4 data-en="Zero Vendor Lock-In" data-id="Tanpa Vendor Lock-In">Zero Vendor Lock-In</h4>
+            <p data-en="Built natively on OpenTelemetry. Instrument once, own your telemetry data, and integrate any language or framework."
+               data-id="Dibangun natif di atas OpenTelemetry. Instrumentasi sekali, data telemetri sepenuhnya milik Anda.">Built natively on OpenTelemetry. Instrument once, own your telemetry data, and integrate any language or framework.</p>
+          </div>
+          <div class="mini-card">
+            <h4 data-en="AI & LLM Native" data-id="Natif untuk AI & LLM">AI &amp; LLM Native</h4>
+            <p data-en="Track model latency, error rates, token consumption, and estimated USD spend per service from day one."
+               data-id="Pantau latensi model, error rate, konsumsi token, dan estimasi biaya USD per layanan sejak hari pertama.">Track model latency, error rates, token consumption, and estimated USD spend per service from day one.</p>
+          </div>
+          <div class="mini-card">
+            <h4 data-en="Predictable FinOps" data-id="FinOps yang Terprediksi">Predictable FinOps</h4>
+            <p data-en="Tail-based sampling retains 100% of errors and slow traces while cutting routine noise before storage."
+               data-id="Tail-based sampling menyimpan 100% error dan trace lambat sambil memangkas volume noise sebelum disimpan.">Tail-based sampling retains 100% of errors and slow traces while cutting routine noise before storage.</p>
+          </div>
+          <div class="mini-card">
+            <h4 data-en="Enterprise Privacy Ready" data-id="Siap Privasi Enterprise">Enterprise Privacy Ready</h4>
+            <p data-en="Automatic masking for emails, cards, national IDs, phones, and tokens—plus role-based access and full audit trails."
+               data-id="Masking otomatis untuk email, kartu, identitas nasional, HP, dan token—lengkap dengan RBAC dan jejak audit.">Automatic masking for emails, cards, national IDs, phones, and tokens—plus role-based access and full audit trails.</p>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th data-en="Dimension" data-id="Dimensi">Dimension</th>
+              <th data-en="Legacy Tools" data-id="Tool Lama">Legacy Tools</th>
+              <th data-en="Proprietary SaaS" data-id="SaaS Proprietary">Proprietary SaaS</th>
+              <th style="color:var(--accent);">Tando</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-en="Instrumentation" data-id="Instrumentasi">Instrumentation</td>
+              <td data-en="Fragmented scripts" data-id="Skrip terpisah">Fragmented scripts</td>
+              <td data-en="Vendor-locked agents" data-id="Agent terkunci vendor">Vendor-locked agents</td>
+              <td><strong data-en="OpenTelemetry standard" data-id="Standar OpenTelemetry">OpenTelemetry standard</strong></td>
+            </tr>
+            <tr>
+              <td data-en="AI / LLM &amp; DataOps" data-id="AI / LLM &amp; DataOps">AI / LLM &amp; DataOps</td>
+              <td data-en="Not supported" data-id="Tidak tersedia">Not supported</td>
+              <td data-en="Expensive add-ons" data-id="Add-on berbiaya mahal">Expensive add-ons</td>
+              <td><strong data-en="Built-in unified view" data-id="Terpadu bawaan">Built-in unified view</strong></td>
+            </tr>
+            <tr>
+              <td data-en="Data Control &amp; Residency" data-id="Kontrol &amp; Residensi Data">Data Control &amp; Residency</td>
+              <td data-en="Manual / siloed" data-id="Manual / terpisah">Manual / siloed</td>
+              <td data-en="External SaaS only" data-id="Hanya di SaaS eksternal">External SaaS only</td>
+              <td><strong data-en="Sovereign-ready &amp; governed" data-id="Siap residensi &amp; terkelola">Sovereign-ready &amp; governed</strong></td>
+            </tr>
+            <tr>
+              <td data-en="Cost Predictability" data-id="Prediksi Biaya">Cost Predictability</td>
+              <td data-en="High ops overhead" data-id="Beban operasional tinggi">High ops overhead</td>
+              <td data-en="Volume shock bills" data-id="Tagihan melonjak">Volume shock bills</td>
+              <td><strong data-en="Smart sampling &amp; retention" data-id="Sampling &amp; retensi cerdas">Smart sampling &amp; retention</strong></td>
+            </tr>
+          </tbody>
+        </table>
+        <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:18px;">
+          <a class="cta-link" href="/login" style="padding:10px 18px; font-size:13.5px;" data-en="Explore the Live Portal →" data-id="Coba Portal Live →">Explore the Live Portal &rarr;</a>
+          <a class="pill-btn" href="/#contact" style="padding:10px 18px; font-size:13.5px;" data-en="Request a Guided Demo" data-id="Jadwalkan Demo Bersama Tim">Request a Guided Demo</a>
+        </div>
+      </section>
 
-  <div class="footer">Tando · Indosat Business</div>
-</main>
+      <section id="architecture">
+        <h2><span data-en="High-Level Reference Architecture (Ideal)" data-id="Arsitektur Referensi Tingkat Tinggi (Ideal)">High-Level Reference Architecture (Ideal)</span></h2>
+        <p data-en="Below is the ideal, cloud-agnostic reference architecture for Tando — separating collection, processing, storage, analytics, AI, and governance into clean, scalable layers."
+           data-id="Berikut adalah arsitektur referensi ideal Tando yang independen terhadap cloud — memisahkan lapisan pengumpulan, pemrosesan, penyimpanan, analitik, AI, dan tata kelola.">
+          Below is the ideal, cloud-agnostic reference architecture for Tando — separating collection, processing, storage, analytics, AI, and governance into clean, scalable layers.
+        </p>
+        <div style="margin:16px 0; overflow-x:auto; border:1px solid var(--border); border-radius:14px; background:var(--surface-soft); padding:16px;">
+          <svg viewBox="0 0 920 340" width="100%" style="min-width:680px; display:block;" role="img" aria-label="Tando ideal high-level reference architecture">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+              </marker>
+            </defs>
+            <!-- Layer 1: Sources -->
+            <rect x="14" y="20" width="180" height="300" rx="14" fill="rgba(37,99,235,0.07)" stroke="#3b82f6" stroke-dasharray="5 4" />
+            <text x="104" y="42" text-anchor="middle" fill="#2563eb" font-size="11" font-weight="800">1. TELEMETRY SOURCES</text>
+            <rect x="28" y="60" width="152" height="44" rx="9" fill="#1e293b" /><text x="104" y="86" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700">Services &amp; APIs (OTel)</text>
+            <rect x="28" y="116" width="152" height="44" rx="9" fill="#1e293b" /><text x="104" y="142" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700">Containers &amp; eBPF</text>
+            <rect x="28" y="172" width="152" height="44" rx="9" fill="#1e293b" /><text x="104" y="198" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700">Browsers / Mobile (RUM)</text>
+            <rect x="28" y="228" width="152" height="44" rx="9" fill="#1e293b" /><text x="104" y="254" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700">AI / LLM &amp; Data Pipelines</text>
+
+            <!-- Layer 2: Secure Ingress & Pipeline -->
+            <rect x="232" y="20" width="188" height="300" rx="14" fill="rgba(225,29,116,0.07)" stroke="#e11d74" stroke-dasharray="5 4" />
+            <text x="326" y="42" text-anchor="middle" fill="#e11d74" font-size="11" font-weight="800">2. INGEST &amp; PIPELINE</text>
+            <rect x="246" y="76" width="160" height="58" rx="9" fill="#831843" /><text x="326" y="102" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">TLS Gateway + Auth</text><text x="326" y="120" text-anchor="middle" fill="#fbcfe8" font-size="10.5">OTLP/HTTPS &amp; API Keys</text>
+            <rect x="246" y="152" width="160" height="62" rx="9" fill="#1e293b" /><text x="326" y="178" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700">Telemetry Pipeline</text><text x="326" y="196" text-anchor="middle" fill="#cbd5e1" font-size="10.5">Filter · PII Redact · Sample</text>
+            <rect x="246" y="232" width="160" height="52" rx="9" fill="#1e293b" /><text x="326" y="255" text-anchor="middle" fill="#f8fafc" font-size="11.5" font-weight="700">Cost &amp; Quota Control</text><text x="326" y="272" text-anchor="middle" fill="#cbd5e1" font-size="10">Dynamic routing &amp; batching</text>
+
+            <!-- Layer 3: Unified Storage -->
+            <rect x="458" y="20" width="194" height="300" rx="14" fill="rgba(13,148,136,0.08)" stroke="#0d9488" stroke-dasharray="5 4" />
+            <text x="555" y="42" text-anchor="middle" fill="#0d9488" font-size="11" font-weight="800">3. UNIFIED DATA LAKE</text>
+            <rect x="472" y="76" width="166" height="84" rx="9" fill="#0f766e" /><text x="555" y="106" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="800">Columnar Telemetry</text><text x="555" y="124" text-anchor="middle" fill="#ccfbf1" font-size="10.5">Traces · Logs · Metrics</text><text x="555" y="142" text-anchor="middle" fill="#ccfbf1" font-size="10">Hot / Warm / Object Tiering</text>
+            <rect x="472" y="178" width="166" height="48" rx="9" fill="#1e293b" /><text x="555" y="206" text-anchor="middle" fill="#f8fafc" font-size="11.5" font-weight="700">Relational State Store</text>
+            <rect x="472" y="238" width="166" height="48" rx="9" fill="#1e293b" /><text x="555" y="266" text-anchor="middle" fill="#f8fafc" font-size="11.5" font-weight="700">Cache &amp; Distributed Locks</text>
+
+            <!-- Layer 4: Intelligence & Experience -->
+            <rect x="690" y="20" width="216" height="300" rx="14" fill="rgba(129,140,248,0.09)" stroke="#6366f1" stroke-dasharray="5 4" />
+            <text x="798" y="42" text-anchor="middle" fill="#4f46e5" font-size="11" font-weight="800">4. AI, OPS &amp; EXPERIENCE</text>
+            <rect x="704" y="64" width="188" height="48" rx="9" fill="#312e81" /><text x="798" y="92" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">Unified Portal &amp; TandoQL</text>
+            <rect x="704" y="124" width="188" height="48" rx="9" fill="#1e293b" /><text x="798" y="152" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700">AIOps · Forecasting · RCA</text>
+            <rect x="704" y="184" width="188" height="48" rx="9" fill="#1e293b" /><text x="798" y="212" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700">SLO Burn &amp; Incident Hub</text>
+            <rect x="704" y="244" width="188" height="48" rx="9" fill="#1e293b" /><text x="798" y="272" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700">Enterprise SSO · RBAC · Audit</text>
+
+            <!-- Arrows -->
+            <line x1="180" y1="105" x2="246" y2="105" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+            <line x1="180" y1="185" x2="246" y2="185" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />
+            <line x1="406" y1="118" x2="472" y2="118" stroke="#0d9488" stroke-width="2.2" marker-end="url(#arrow)" />
+            <line x1="406" y1="185" x2="472" y2="132" stroke="#0d9488" stroke-width="2.2" marker-end="url(#arrow)" />
+            <line x1="638" y1="118" x2="704" y2="90" stroke="#6366f1" stroke-width="2" marker-end="url(#arrow)" />
+            <line x1="638" y1="138" x2="704" y2="148" stroke="#6366f1" stroke-width="2" marker-end="url(#arrow)" />
+            <line x1="638" y1="202" x2="704" y2="208" stroke="#6366f1" stroke-width="2" marker-end="url(#arrow)" />
+            <line x1="638" y1="262" x2="704" y2="268" stroke="#6366f1" stroke-width="2" marker-end="url(#arrow)" />
+          </svg>
+        </div>
+        <div class="card-grid">
+          <div class="mini-card">
+            <h4 data-en="Open Standards First" data-id="Berbasis Standar Terbuka">Open Standards First</h4>
+            <p data-en="Zero vendor lock-in via OpenTelemetry (OTLP) and semantic conventions across services, infra, and AI workloads."
+               data-id="Tanpa vendor lock-in melalui OpenTelemetry (OTLP) dan konvensi semantik lintas layanan, infrastruktur, dan AI.">Zero vendor lock-in via OpenTelemetry (OTLP) and semantic conventions across services, infra, and AI workloads.</p>
+          </div>
+          <div class="mini-card">
+            <h4 data-en="Security & Privacy by Design" data-id="Keamanan & Privasi Sejak Desain">Security &amp; Privacy by Design</h4>
+            <p data-en="TLS-only ingestion, token authentication, pre-ingest PII redaction, read-only query guards, and full audit trails."
+               data-id="Ingesti wajib TLS, autentikasi token, redaksi PII pra-ingesti, kueri read-only, dan jejak audit lengkap.">TLS-only ingestion, token authentication, pre-ingest PII redaction, read-only query guards, and full audit trails.</p>
+          </div>
+          <div class="mini-card">
+            <h4 data-en="FinOps & Scalability" data-id="FinOps & Skalabilitas">FinOps &amp; Scalability</h4>
+            <p data-en="Tail-based sampling retains 100% of errors and slow traces while dramatically lowering storage costs for normal traffic."
+               data-id="Tail-based sampling menyimpan 100% error dan trace lambat sambil menekan biaya penyimpanan traffic normal.">Tail-based sampling retains 100% of errors and slow traces while dramatically lowering storage costs for normal traffic.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="quickstart">
+        <h2><span data-en="Quickstart: Send Your First Telemetry" data-id="Panduan Cepat: Kirim Telemetri Pertama">Quickstart: Send Your First Telemetry</span></h2>
+        <p data-en="Tando uses the open OpenTelemetry Protocol (OTLP) over HTTPS with Bearer token authentication. No proprietary agent lock-in is required."
+           data-id="Tando menggunakan standar terbuka OpenTelemetry Protocol (OTLP) melalui HTTPS dengan autentikasi Bearer token tanpa vendor lock-in.">
+          Tando uses the open OpenTelemetry Protocol (OTLP) over HTTPS with Bearer token authentication. No proprietary agent lock-in is required.
+        </p>
+        <pre><code>export OTEL_EXPORTER_OTLP_PROTOCOL="http/protobuf"
+export OTEL_EXPORTER_OTLP_ENDPOINT="https://otlp.tando.iohtechco.com"
+export OTEL_EXPORTER_OTLP_HEADERS="Authorization=Bearer &lt;YOUR_INGEST_TOKEN&gt;"
+export OTEL_RESOURCE_ATTRIBUTES="deployment.environment=prod,tando.workspace=my-team,service.name=my-service"</code></pre>
+        <div class="callout" data-en="Note: The ingestion endpoint accepts machine-to-machine HTTPS POST requests only and returns 401 Unauthorized when opened in a browser without a token. Request an ingest token from your Tando administrator."
+             data-id="Catatan: Endpoint ingesti hanya menerima request HTTPS POST dari aplikasi/agent dan akan mengembalikan 401 Unauthorized bila dibuka di browser tanpa token. Hubungi administrator Tando untuk mendapatkan token.">
+          Note: The ingestion endpoint accepts machine-to-machine HTTPS POST requests only and returns 401 Unauthorized when opened in a browser without a token. Request an ingest token from your Tando administrator.
+        </div>
+      </section>
+
+      <section id="command-palette">
+        <h2><span data-en="Navigation & Bilingual Portal" data-id="Navigasi & Portal Bilingual">Navigation &amp; Bilingual Portal</span></h2>
+        <ul>
+          <li data-en="Press Cmd+K (Mac) or Ctrl+K (Windows/Linux) anywhere in the portal to jump instantly across all 24 modules."
+              data-id="Tekan Cmd+K (Mac) atau Ctrl+K (Windows/Linux) di mana saja dalam portal untuk berpindah cepat ke seluruh 24 modul.">Press <code>Cmd+K</code> (Mac) or <code>Ctrl+K</code> (Windows/Linux) anywhere in the portal to jump instantly across all 24 modules.</li>
+          <li data-en="Switch between English (EN) and Bahasa Indonesia (ID) from the landing page, sign-in screen, or portal header. Your preference is saved automatically."
+              data-id="Ganti bahasa antara English (EN) dan Bahasa Indonesia (ID) dari beranda, halaman login, atau header portal. Pilihan Anda tersimpan otomatis.">Switch between <strong>English (EN)</strong> and <strong>Bahasa Indonesia (ID)</strong> from the landing page, sign-in screen, or portal header. Your preference is saved automatically.</li>
+        </ul>
+      </section>
+
+      <section id="apm">
+        <h2><span data-en="Services (APM), Traces, Logs & Metrics" data-id="Layanan (APM), Trace, Log & Metrik">Services (APM), Traces, Logs &amp; Metrics</span></h2>
+        <p data-en="Automatically discover services, operations, RED metrics (Rate, Errors, Duration), dependency relationships, and linked trace waterfalls with correlated logs."
+           data-id="Temukan layanan, operasi, metrik RED (Rate, Errors, Duration), relasi dependensi, dan waterfall trace lengkap dengan log yang saling terhubung secara otomatis.">
+          Automatically discover services, operations, RED metrics (Rate, Errors, Duration), dependency relationships, and linked trace waterfalls with correlated logs.
+        </p>
+      </section>
+
+      <section id="tandoql">
+        <h2><span data-en="TandoQL Unified Query Explorer" data-id="Penjelajah Kueri Terpadu TandoQL">TandoQL Unified Query Explorer</span></h2>
+        <p data-en="Query logs, traces, and metrics with one clean, safe, parameterized expression language."
+           data-id="Cari log, trace, dan metrik dengan satu bahasa kueri yang ringkas, aman, dan terparameterisasi.">
+          Query logs, traces, and metrics with one clean, safe, parameterized expression language.
+        </p>
+        <pre><code># Find slow payment traces (>= 500 ms)
+service:payment-service duration&gt;=500
+
+# Find error logs with wildcard service matching
+service:order-* level:ERROR "timeout"</code></pre>
+        <p data-en="Every query is validated against an allowlist, executed read-only, and sensitive fields are automatically masked before display."
+           data-id="Setiap kueri divalidasi terhadap allowlist, dijalankan secara read-only, dan data sensitif dimasking otomatis sebelum ditampilkan.">
+          Every query is validated against an allowlist, executed read-only, and sensitive fields are automatically masked before display.
+        </p>
+      </section>
+
+      <section id="errors">
+        <h2><span data-en="Error Tracking Inbox" data-id="Kotak Masuk Pelacakan Error">Error Tracking Inbox</span></h2>
+        <p data-en="Automatically groups trace exceptions and ERROR-level log signatures by service, showing event volume, first/last seen timestamps, and one-click drill-down to a sample trace."
+           data-id="Mengelompokkan exception trace dan log ERROR berdasarkan layanan secara otomatis, lengkap dengan jumlah kejadian, waktu pertama/terakhir, dan tautan satu klik ke trace sampel.">
+          Automatically groups trace exceptions and ERROR-level log signatures by service, showing event volume, first/last seen timestamps, and one-click drill-down to a sample trace.
+        </p>
+      </section>
+
+      <section id="containers">
+        <h2><span data-en="Containers & eBPF Auto-Topology" data-id="Container & Topologi Otomatis eBPF">Containers &amp; eBPF Auto-Topology</span></h2>
+        <p data-en="Monitors container CPU, memory, filesystem, and network metrics alongside live cross-service topology derived from distributed trace spans. Includes ready-to-use OpenTelemetry eBPF (Beyla) guidance for zero-code instrumentation."
+           data-id="Memantau metrik CPU, memori, filesystem, dan jaringan container bersamaan dengan topologi layanan langsung dari distributed trace. Dilengkapi panduan OpenTelemetry eBPF (Beyla) untuk instrumentasi tanpa ubah kode.">
+          Monitors container CPU, memory, filesystem, and network metrics alongside live cross-service topology derived from distributed trace spans. Includes ready-to-use OpenTelemetry eBPF (Beyla) guidance for zero-code instrumentation.
+        </p>
+      </section>
+
+      <section id="rum">
+        <h2><span data-en="Real User Monitoring (RUM)" data-id="Monitoring Pengguna Nyata (RUM)">Real User Monitoring (RUM)</span></h2>
+        <p data-en="Measure real browser Core Web Vitals (LCP, INP, CLS, TTFB), page views, top routes, and client-side JavaScript errors using a lightweight zero-dependency beacon."
+           data-id="Ukur Core Web Vitals nyata di browser (LCP, INP, CLS, TTFB), tampilan halaman, rute teratas, dan error JavaScript menggunakan beacon ringan tanpa dependensi.">
+          Measure real browser Core Web Vitals (LCP, INP, CLS, TTFB), page views, top routes, and client-side JavaScript errors using a lightweight zero-dependency beacon.
+        </p>
+        <pre><code>fetch('https://tando.iohtechco.com/api/rum/collect', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    app: 'my-web-app',
+    event_type: 'vital',
+    path: window.location.pathname,
+    metric: 'LCP',
+    value: 1450
+  })
+});</code></pre>
+      </section>
+
+      <section id="synthetics">
+        <h2><span data-en="Synthetic Monitoring" data-id="Monitoring Sintetik">Synthetic Monitoring</span></h2>
+        <p data-en="Continuous HTTPS availability and latency checks evaluated every minute, feeding directly into Monitors and Incident convergence."
+           data-id="Pemeriksaan ketersediaan dan latensi HTTPS berkelanjutan setiap menit yang terhubung langsung ke Monitor dan konvergensi Insiden.">
+          Continuous HTTPS availability and latency checks evaluated every minute, feeding directly into Monitors and Incident convergence.
+        </p>
+      </section>
+
+      <section id="ai-insights">
+        <h2><span data-en="AI Insights, Forecasting & Root Cause Analysis" data-id="Wawasan AI, Prediksi & Analisis Akar Masalah">AI Insights, Forecasting &amp; Root Cause Analysis</span></h2>
+        <ul>
+          <li data-en="Unsupervised Insights Feed: learns rolling baselines across services, logs, and hosts without manual thresholds."
+              data-id="Feed Wawasan AI: mempelajari baseline otomatis lintas layanan, log, dan host tanpa threshold manual."><strong>Insights Feed</strong>: learns rolling baselines across services, logs, and hosts without manual thresholds.</li>
+          <li data-en="Capacity Forecasting: predicts memory, CPU, and request trends ahead of peak traffic."
+              data-id="Prediksi Kapasitas: memproyeksikan tren memori, CPU, dan traffic sebelum jam sibuk."><strong>Capacity Forecasting</strong>: predicts memory, CPU, and request trends ahead of peak traffic.</li>
+          <li data-en="Anomaly Explorer: multivariate outlier detection, automated log pattern clustering, and trace shape analysis."
+              data-id="Eksplorasi Anomali: deteksi outlier multivariat, pengelompokan pola log otomatis, dan analisis bentuk trace."><strong>Anomaly Explorer</strong>: multivariate outlier detection, automated log pattern clustering, and trace shape analysis.</li>
+          <li data-en="Root Cause Analysis & Tando Assistant: correlates failing operations and error logs into plain-language summaries."
+              data-id="Analisis Akar Masalah & Asisten Tando: mengorelasikan operasi gagal dan log error menjadi ringkasan bahasa alami."><strong>Root Cause Analysis &amp; Tando Assistant</strong>: correlates failing operations and error logs into plain-language summaries.</li>
+        </ul>
+      </section>
+
+      <section id="genai">
+        <h2><span data-en="GenAI / LLM Observability" data-id="Observability GenAI / LLM">GenAI / LLM Observability</span></h2>
+        <p data-en="Follows OpenTelemetry gen_ai.* semantic conventions to monitor LLM calls, latency, error rates, input/output token consumption, and estimated USD cost per service and model."
+           data-id="Mengikuti konvensi semantik OpenTelemetry gen_ai.* untuk memantau panggilan LLM, latensi, tingkat error, konsumsi token input/output, dan estimasi biaya USD per layanan serta model.">
+          Follows OpenTelemetry <code>gen_ai.*</code> semantic conventions to monitor LLM calls, latency, error rates, input/output token consumption, and estimated USD cost per service and model.
+        </p>
+      </section>
+
+      <section id="dataops">
+        <h2><span data-en="DataOps & Approval-Gated SRE Runbooks" data-id="DataOps & Runbook SRE Berbasis Persetujuan">DataOps &amp; Approval-Gated SRE Runbooks</span></h2>
+        <p data-en="Track data pipeline freshness SLAs, row counts, and dataset lineage alongside curated SRE triage playbooks. Remediation requests always require explicit human approval and are recorded in the audit log."
+           data-id="Pantau SLA kesegaran pipeline data, jumlah baris, dan lineage dataset berdampingan dengan runbook triase SRE. Setiap permintaan remediasi wajib disetujui manusia dan tercatat di log audit.">
+          Track data pipeline freshness SLAs, row counts, and dataset lineage alongside curated SRE triage playbooks. Remediation requests always require explicit human approval and are recorded in the audit log.
+        </p>
+      </section>
+
+      <section id="slos">
+        <h2><span data-en="SLOs & Multi-Window Burn Rate" data-id="SLO & Burn Rate Multi-Window">SLOs &amp; Multi-Window Burn Rate</span></h2>
+        <p data-en="Track availability and latency Service Level Objectives with live error budgets and Google SRE multi-window burn-rate indicators:"
+           data-id="Lacak Service Level Objective ketersediaan dan latensi dengan error budget langsung dan indikator burn rate multi-window Google SRE:">
+          Track availability and latency Service Level Objectives with live error budgets and Google SRE multi-window burn-rate indicators:
+        </p>
+        <table>
+          <thead><tr><th data-en="Alert Tier" data-id="Tingkat Alert">Alert Tier</th><th data-en="Windows" data-id="Window">Windows</th><th data-en="Threshold" data-id="Ambang">Threshold</th><th data-en="Action" data-id="Aksi">Action</th></tr></thead>
+          <tbody>
+            <tr><td></td><td><code>1h</code> &amp; <code>5m</code></td><td>&gt; 14.4&times;</td><td data-en="Immediate page" data-id="Eskalasi segera">Immediate page</td></tr>
+            <tr><td><span class="badge b-beta">High</span></td><td><code>6h</code> &amp; <code>30m</code></td><td>&gt; 6.0&times;</td><td data-en="Urgent page" data-id="Eskalasi prioritas">Urgent page</td></tr>
+            <tr><td><span class="badge b-soon">Medium</span></td><td><code>3d</code> &amp; <code>6h</code></td><td>&gt; 1.0&times;</td><td data-en="Create ticket" data-id="Buat tiket">Create ticket</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="security">
+        <h2><span data-en="Security, Data Masking & Compliance" data-id="Keamanan, Masking Data & Kepatuhan">Security, Data Masking &amp; Compliance</span></h2>
+        <ul>
+          <li data-en="Automatic detection and masking for emails, Luhn-validated payment cards, national IDs, phone numbers, Bearer/API tokens, and JWTs."
+              data-id="Deteksi dan masking otomatis untuk email, nomor kartu pembayaran, identitas nasional, nomor telepon, Bearer/API token, dan JWT.">Automatic detection and masking for emails, Luhn-validated payment cards, national IDs, phone numbers, Bearer/API tokens, and JWTs.</li>
+          <li data-en="Read-only telemetry queries with strict parameter binding and role-based access (admin and read-only viewer)."
+              data-id="Kueri telemetri bersifat read-only dengan parameter binding ketat serta akses berbasis peran (admin dan viewer read-only).">Read-only telemetry queries with strict parameter binding and role-based access (<code>admin</code> and read-only <code>viewer</code>).</li>
+          <li data-en="Complete audit trail recording sign-ins, configuration updates, and runbook approval requests."
+              data-id="Jejak audit lengkap yang mencatat proses masuk, perubahan konfigurasi, dan permintaan persetujuan runbook.">Complete audit trail recording sign-ins, configuration updates, and runbook approval requests.</li>
+        </ul>
+      </section>
+
+      <section id="sso">
+        <h2><span data-en="Enterprise Single Sign-On (SSO)" data-id="Single Sign-On (SSO) Enterprise">Enterprise Single Sign-On (SSO)</span><span class="badge b-soon">Coming Soon</span></h2>
+        <div class="callout warn" data-en="Coming Soon: Organization-wide OIDC Single Sign-On with mandatory MFA/TOTP and granular per-workspace RBAC is built into the platform and currently completing activation. Contact your account manager to join the rollout."
+             data-id="Segera Hadir: Single Sign-On OIDC organisasi dengan MFA/TOTP wajib dan RBAC granular per ruang kerja telah selesai dibangun dan sedang dalam tahap aktivasi. Hubungi account manager Anda untuk ikut serta.">
+          <strong>Coming Soon:</strong> Organization-wide OIDC Single Sign-On with mandatory MFA/TOTP and granular per-workspace RBAC is built into the platform and currently completing activation. Contact your account manager to join the rollout.
+        </div>
+      </section>
+
+      <section id="integrations">
+        <h2><span data-en="Integrations & Data Retention" data-id="Integrasi & Retensi Data">Integrations &amp; Data Retention</span></h2>
+        <table>
+          <thead><tr><th data-en="Capability" data-id="Kapabilitas">Capability</th><th data-en="Status" data-id="Status">Status</th><th data-en="Description" data-id="Deskripsi">Description</th></tr></thead>
+          <tbody>
+            <tr><td>OpenTelemetry (OTLP / HTTPS)</td><td></td><td data-en="Traces, logs, and metrics from any language or framework." data-id="Trace, log, dan metrik dari berbagai bahasa dan framework.">Traces, logs, and metrics from any language or framework.</td></tr>
+            <tr><td>Browser RUM Beacon</td><td></td><td data-en="Core Web Vitals (LCP, INP, CLS) and client JS errors." data-id="Core Web Vitals (LCP, INP, CLS) dan error JS klien.">Core Web Vitals (LCP, INP, CLS) and client JS errors.</td></tr>
+            <tr><td>Data Pipeline Heartbeats</td><td></td><td data-en="Freshness SLA and row-count reporting for ETL workflows." data-id="Pelaporan SLA kesegaran dan jumlah baris untuk workflow ETL.">Freshness SLA and row-count reporting for ETL workflows.</td></tr>
+            <tr><td>30-Day Hot Retention</td><td></td><td data-en="Active telemetry retention with compression visibility." data-id="Retensi telemetri aktif dengan visibilitas kompresi.">Active telemetry retention with compression visibility.</td></tr>
+            <tr><td>Slack-Compatible Webhooks</td><td></td><td data-en="Notifications on incident open, escalation, acknowledge, and resolve." data-id="Notifikasi saat insiden terbuka, eskalasi, ditangani, dan selesai.">Notifications on incident open, escalation, acknowledge, and resolve.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="api-reference">
+        <h2><span data-en="Public API Overview" data-id="Ringkasan API Publik">Public API Overview</span></h2>
+        <p data-en="All portal APIs are documented with OpenAPI and require an authenticated session unless explicitly noted as machine-to-machine or browser beacon endpoints."
+           data-id="Seluruh API portal terdokumentasi dengan OpenAPI dan memerlukan sesi terautentikasi kecuali endpoint ingesti mesin atau beacon browser.">
+          All portal APIs are documented with OpenAPI and require an authenticated session unless explicitly noted as machine-to-machine or browser beacon endpoints.
+        </p>
+        <table>
+          <thead><tr><th>Endpoint</th><th>Method</th><th data-en="Auth" data-id="Autentikasi">Auth</th><th data-en="Purpose" data-id="Fungsi">Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><code>https://otlp.tando.iohtechco.com/v1/{traces,metrics,logs}</code></td><td><code>POST</code></td><td>Bearer Token</td><td data-en="OpenTelemetry ingestion (HTTPS only)" data-id="Ingesti OpenTelemetry (khusus HTTPS)">OpenTelemetry ingestion (HTTPS only)</td></tr>
+            <tr><td><code>/api/rum/collect</code></td><td><code>POST</code></td><td>Public Beacon</td><td data-en="Browser Core Web Vitals &amp; JS errors" data-id="Core Web Vitals &amp; error JS browser">Browser Core Web Vitals &amp; JS errors</td></tr>
+            <tr><td><code>/api/query/compile</code> &amp; <code>/api/query/execute</code></td><td><code>POST</code></td><td>Session</td><td data-en="Unified TandoQL read-only query" data-id="Kueri read-only terpadu TandoQL">Unified TandoQL read-only query</td></tr>
+            <tr><td><code>/api/errors/groups</code></td><td><code>GET</code></td><td>Session</td><td data-en="Grouped trace &amp; log error inbox" data-id="Kotak masuk pengelompokan error">Grouped trace &amp; log error inbox</td></tr>
+            <tr><td><code>/api/genai/summary</code> &amp; <code>/api/genai/pricing</code></td><td><code>GET</code></td><td>Session</td><td data-en="LLM token, latency &amp; USD cost analytics" data-id="Analitik token, latensi &amp; biaya USD LLM">LLM token, latency &amp; USD cost analytics</td></tr>
+            <tr><td><code>/api/containers/summary</code></td><td><code>GET</code></td><td>Session</td><td data-en="Container metrics &amp; live service topology" data-id="Metrik container &amp; topologi layanan langsung">Container metrics &amp; live service topology</td></tr>
+            <tr><td><code>/api/dataops/heartbeat</code> &amp; <code>/api/dataops/summary</code></td><td><code>POST/GET</code></td><td>Session</td><td data-en="Data pipeline freshness &amp; SRE runbooks" data-id="Freshness pipeline data &amp; runbook SRE">Data pipeline freshness &amp; SRE runbooks</td></tr>
+            <tr><td><code>/api/slos</code></td><td><code>GET/POST</code></td><td>Session</td><td data-en="SLOs, error budget &amp; multi-window burn rate" data-id="SLO, error budget &amp; burn rate multi-window">SLOs, error budget &amp; multi-window burn rate</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="roadmap">
+        <h2><span data-en="Product Roadmap (Coming Soon)" data-id="Peta Jalan Produk (Segera Hadir)">Product Roadmap (Coming Soon)</span><span class="badge b-soon">Coming Soon</span></h2>
+        <p data-en="To give teams transparent expectations, the following enterprise capabilities are planned and not yet generally available:"
+           data-id="Sebagai informasi transparan bagi tim Anda, kapabilitas enterprise berikut sedang direncanakan dan belum tersedia secara umum:">
+          To give teams transparent expectations, the following enterprise capabilities are planned and not yet generally available:
+        </p>
+        <div class="card-grid">
+          <div class="mini-card"><h4><span data-en="Session Replay & Heatmaps" data-id="Session Replay & Heatmap">Session Replay &amp; Heatmaps</span><span class="badge b-soon">Soon</span></h4><p data-en="Visual playback of user journeys linked to RUM errors." data-id="Pemutaran ulang visual perjalanan pengguna yang terhubung ke error RUM.">Visual playback of user journeys linked to RUM errors.</p></div>
+          <div class="mini-card"><h4><span data-en="Continuous Profiling" data-id="Profiling Berkelanjutan">Continuous Profiling</span><span class="badge b-soon">Soon</span></h4><p data-en="Code-level CPU and memory flamegraphs linked to slow traces." data-id="Flamegraph CPU dan memori tingkat kode yang tertaut ke trace lambat.">Code-level CPU and memory flamegraphs linked to slow traces.</p></div>
+          <div class="mini-card"><h4><span data-en="Multi-Tenant Workspaces" data-id="Ruang Kerja Multi-Tenant">Multi-Tenant Workspaces</span><span class="badge b-soon">Soon</span></h4><p data-en="Self-service team isolation with scoped API keys and quotas." data-id="Isolasi tim mandiri dengan API key dan kuota per ruang kerja.">Self-service team isolation with scoped API keys and quotas.</p></div>
+          <div class="mini-card"><h4><span data-en="Pre-Ingest Data Pipelines UI" data-id="UI Pipeline Pra-Ingesti">Pre-Ingest Data Pipelines UI</span><span class="badge b-soon">Soon</span></h4><p data-en="Interactive sampling, routing, and retention tier controls." data-id="Kontrol sampling, routing, dan tier retensi secara interaktif.">Interactive sampling, routing, and retention tier controls.</p></div>
+          <div class="mini-card"><h4><span data-en="ITSM & ChatOps Connectors" data-id="Konektor ITSM & ChatOps">ITSM &amp; ChatOps Connectors</span><span class="badge b-soon">Soon</span></h4><p data-en="Native bidirectional sync with ticketing and messaging tools." data-id="Sinkronisasi dua arah dengan sistem tiket dan perpesanan.">Native bidirectional sync with ticketing and messaging tools.</p></div>
+          <div class="mini-card"><h4><span data-en="Saved Queries & Alerts" data-id="Kueri Tersimpan & Alert">Saved Queries &amp; Alerts</span><span class="badge b-soon">Soon</span></h4><p data-en="Shareable TandoQL views and one-click alert creation." data-id="Tampilan TandoQL yang bisa dibagikan dan pembuatan alert satu klik.">Shareable TandoQL views and one-click alert creation.</p></div>
+        </div>
+      </section>
+    </article>
+
+    <footer>
+      &copy; 2026 Indosat Business &middot; Tando Documentation &middot; <a href="/" data-en="Home" data-id="Beranda">Home</a> &middot; <a href="/login" data-en="Customer Portal" data-id="Portal Pelanggan">Customer Portal</a>
+    </footer>
+  </main>
 </div>
+
+<script>
+(function () {
+  var lang = localStorage.getItem('tando_lang') === 'id' ? 'id' : 'en';
+  var theme = localStorage.getItem('tando_docs_theme') === 'dark' ? 'dark' : 'light';
+
+  function applyLang(next) {
+    lang = next;
+    localStorage.setItem('tando_lang', next);
+    document.documentElement.lang = next;
+    document.querySelectorAll('.lang-group button').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-lang') === next);
+    });
+    document.querySelectorAll('[data-en][data-id]').forEach(function (el) {
+      el.textContent = el.getAttribute('data-' + next);
+    });
+    var s = document.getElementById('docSearch');
+    if (s) s.placeholder = next === 'id' ? 'Cari dokumentasi…' : 'Search documentation…';
+  }
+
+  function applyTheme(next) {
+    theme = next;
+    localStorage.setItem('tando_docs_theme', next);
+    document.documentElement.setAttribute('data-theme', next);
+    document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️' : '🌙';
+  }
+
+  document.querySelectorAll('.lang-group button').forEach(function (b) {
+    b.addEventListener('click', function () { applyLang(b.getAttribute('data-lang')); });
+  });
+  document.getElementById('themeBtn').addEventListener('click', function () {
+    applyTheme(theme === 'dark' ? 'light' : 'dark');
+  });
+
+  var search = document.getElementById('docSearch');
+  search.addEventListener('input', function () {
+    var q = search.value.trim().toLowerCase();
+    document.querySelectorAll('main article section').forEach(function (sec) {
+      if (!q) { sec.classList.remove('hidden'); return; }
+      sec.classList.toggle('hidden', sec.textContent.toLowerCase().indexOf(q) === -1);
+    });
+  });
+  window.addEventListener('keydown', function (e) {
+    if (e.key === '/' && document.activeElement !== search) {
+      e.preventDefault();
+      search.focus();
+    }
+  });
+
+  applyLang(lang);
+  applyTheme(theme);
+})();
+</script>
 </body>
 </html>

@@ -6,9 +6,10 @@ import {
   MessageSquareCode,
   BrainCircuit,
   ShieldAlert, X,
-  LayoutDashboard, Boxes, Waypoints, ScrollText, LineChart, Server, Globe, BellRing, Radio, Target, ShieldCheck, Database,
+  LayoutDashboard, Boxes, Waypoints, ScrollText, LineChart, Server, Globe, BellRing, Radio, Target, ShieldCheck, Database, Sparkles, Terminal, Bug, Gauge, Network, Workflow, BookOpen, Users,
 } from 'lucide-react';
 import { HealthState } from '../hooks/useHealthCheck';
+import { GROUP_LABELS_ID, NAV_LABELS_ID, useI18n } from '../lib/i18n';
 
 interface SidebarProps {
   currentPage: string;
@@ -19,15 +20,22 @@ interface SidebarProps {
 }
 
 export default function Sidebar({ currentPage, onPageChange, health, mobileOpen, onClose }: SidebarProps) {
+  const { lang, t } = useI18n();
   const navItems = [
     { id: 'overview', label: 'Command Center', group: 'Overview', icon: LayoutDashboard },
     { id: 'apm', label: 'Services (APM)', group: 'Observe', icon: Boxes },
     { id: 'traces', label: 'Traces', group: 'Observe', icon: Waypoints },
     { id: 'logs', label: 'Logs', group: 'Observe', icon: ScrollText },
+    { id: 'tandoql', label: 'TandoQL', group: 'Observe', icon: Terminal },
+    { id: 'errors', label: 'Error Tracking', group: 'Observe', icon: Bug },
     { id: 'metrics', label: 'Metrics', group: 'Observe', icon: LineChart },
     { id: 'infra', label: 'Infrastructure', group: 'Observe', icon: Server },
+    { id: 'containers', label: 'Containers & eBPF', group: 'Observe', icon: Network },
     { id: 'synthetics', label: 'Synthetics', group: 'Observe', icon: Globe },
+    { id: 'rum', label: 'Real User (RUM)', group: 'Observe', icon: Gauge },
     { id: 'insights', label: 'Insights Feed', group: 'AI Insights', icon: BrainCircuit },
+    { id: 'genai', label: 'GenAI / LLM', group: 'AI Insights', icon: Sparkles },
+    { id: 'dataops', label: 'DataOps & SRE', group: 'AI Insights', icon: Workflow },
     { id: 'predictive', label: 'Forecasts', group: 'AI Insights', icon: TrendingUp },
     { id: 'detective', label: 'Anomaly Explorer', group: 'AI Insights', icon: Search },
     { id: 'diagnostic', label: 'Root Cause Analysis', group: 'AI Insights', icon: Activity },
@@ -37,6 +45,7 @@ export default function Sidebar({ currentPage, onPageChange, health, mobileOpen,
     { id: 'slos', label: 'SLOs', group: 'Respond', icon: Target },
     { id: 'events', label: 'Events', group: 'Respond', icon: Radio },
     { id: 'security', label: 'Security', group: 'Govern', icon: ShieldCheck },
+    { id: 'rbac', label: 'RBAC & Access', group: 'Govern', icon: Users },
     { id: 'usage', label: 'Data Usage', group: 'Govern', icon: Database },
   ];
 
@@ -45,10 +54,10 @@ export default function Sidebar({ currentPage, onPageChange, health, mobileOpen,
 
   const getHealthText = () => {
     switch (health) {
-      case 'ok': return 'ClickHouse connected';
-      case 'error': return 'ClickHouse error';
-      case 'unreachable': return 'API unreachable';
-      case 'checking': default: return 'Checking...';
+      case 'ok': return t('ClickHouse connected', 'ClickHouse terhubung');
+      case 'error': return t('ClickHouse error', 'Error ClickHouse');
+      case 'unreachable': return t('API unreachable', 'API tidak terjangkau');
+      case 'checking': default: return t('Checking...', 'Memeriksa...');
     }
   };
 
@@ -72,9 +81,9 @@ export default function Sidebar({ currentPage, onPageChange, health, mobileOpen,
       {/* Navigation Groups */}
       <div className="flex-1 overflow-y-auto py-5">
         {groups.map(group => (
-          <div key={group} className="mb-5 px-4">
+          <div key={lang === 'id' ? (GROUP_LABELS_ID[group] || group) : group} className="mb-5 px-4">
             <div className="text-[10px] font-bold text-text-tertiary tracking-widest uppercase px-3 mb-2">
-              {group}
+              {lang === 'id' ? (GROUP_LABELS_ID[group] || group) : group}
             </div>
             <nav className="space-y-1">
               {navItems
@@ -94,7 +103,7 @@ export default function Sidebar({ currentPage, onPageChange, health, mobileOpen,
                       }`}
                     >
                       <Icon className={`w-4.5 h-4.5 flex-shrink-0 transition-opacity ${isActive ? 'opacity-100' : 'opacity-70'}`} />
-                      <span>{item.label}</span>
+                      <span>{lang === 'id' ? (NAV_LABELS_ID[item.id] || item.label) : item.label}</span>
                     </button>
                   );
                 })}
@@ -105,6 +114,15 @@ export default function Sidebar({ currentPage, onPageChange, health, mobileOpen,
 
       {/* Health Status Indicator */}
       <div className="p-5 border-t border-border-subtle bg-surface-hover/30">
+        <a
+          href="https://tando.iohtechco.com/docs/internal/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mb-4 w-full flex items-center gap-2.5 px-3.5 py-2 rounded-xl border border-border-medium bg-surface-card hover:border-indosat-magenta hover:text-indosat-magenta text-xs font-bold text-text-secondary transition-colors"
+        >
+          <BookOpen className="w-4 h-4 flex-shrink-0" />
+          <span>{t('Technical Docs', 'Dokumentasi Teknis')}</span>
+        </a>
         <img className="sidebar-business-logo" src="/indosat-business.png" alt="Indosat Business" width="2306" height="805" />
         <div className="flex items-center gap-2.5 font-semibold text-xs text-text-secondary select-none">
           <span className={`w-2.5 h-2.5 rounded-full ${getHealthDotColor()}`} />

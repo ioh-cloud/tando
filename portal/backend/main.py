@@ -6,7 +6,8 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
-from auth import router as auth_router, session_info, check_origin
+import os
+from auth import router as auth_router, session_info, check_origin, get_session_store
 from fastapi import HTTPException
 from dotenv import load_dotenv
 
@@ -17,6 +18,13 @@ from config import get_settings
 from routers import health, predictive, detective, diagnostic, chatbot
 from routers import apm, explorer, infra, monitors, slos, synthetics, security, usage
 from routers import insights as insights_router
+from routers import query as query_router
+from routers import genai as genai_router
+from routers import errors as errors_router
+from routers import rum as rum_router
+from routers import containers as containers_router
+from routers import dataops as dataops_router
+from routers import rbac as rbac_router
 
 load_dotenv()
 log = logging.getLogger("tando")
@@ -24,16 +32,23 @@ log = logging.getLogger("tando")
 
 async def evaluator_loop():
     interval = max(15, get_settings().tando_evaluator_interval_seconds)
+    worker_id = f"{os.getpid()}"
+    lock_ttl = max(30, interval - 5)
     while True:
-        try:
-            await run_in_threadpool(alerting.tick)
-        except Exception:
-            log.exception("evaluator tick failed")
-        try:
-            # Always-on AI Insights: re-learn baselines and detect anomalies across all telemetry.
-            await run_in_threadpool(insights.maybe_scan, 110)
-        except Exception:
-            log.exception("insights scan failed")
+        store_backend = get_session_store()
+        if store_backend.acquire_lock("evaluator", worker_id, ttl_seconds=lock_ttl):
+            try:
+                try:
+                    await run_in_threadpool(alerting.tick)
+                except Exception:
+                    log.exception("evaluator tick failed")
+                try:
+                    # Always-on AI Insights: re-learn baselines and detect anomalies across all telemetry.
+                    await run_in_threadpool(insights.maybe_scan, 110)
+                except Exception:
+                    log.exception("insights scan failed")
+            finally:
+                store_backend.release_lock("evaluator", worker_id)
         await asyncio.sleep(interval)
 
 
@@ -62,9 +77,16 @@ PUBLIC = {
     "/api/auth/logout",
     "/api/auth/oidc/login",
     "/api/auth/oidc/callback",
+    "/api/rum/collect",
 }
 # POST endpoints that only read data, so viewers may call them.
-VIEWER_POSTS = {"/api/chatbot/chat", "/api/diagnostic/summarize", "/api/monitors/preview"}
+VIEWER_POSTS = {
+    "/api/chatbot/chat",
+    "/api/diagnostic/summarize",
+    "/api/monitors/preview",
+    "/api/query/compile",
+    "/api/query/execute",
+}
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 
 
@@ -119,6 +141,13 @@ app.include_router(slos.router,        prefix="/api/slos",        tags=["SLOs"])
 app.include_router(synthetics.router,  prefix="/api/synthetics",  tags=["Synthetics"])
 app.include_router(security.router,    prefix="/api/security",    tags=["Security"])
 app.include_router(usage.router,       prefix="/api/usage",       tags=["Usage"])
+app.include_router(query_router.router, prefix="/api/query",      tags=["TandoQL"])
+app.include_router(genai_router.router, prefix="/api/genai",      tags=["GenAI Observability"])
+app.include_router(errors_router.router, prefix="/api/errors",    tags=["Error Tracking"])
+app.include_router(rum_router.router,    prefix="/api/rum",       tags=["Browser RUM"])
+app.include_router(containers_router.router, prefix="/api/containers", tags=["Containers & Topology"])
+app.include_router(dataops_router.router, prefix="/api/dataops", tags=["DataOps & SRE"])
+app.include_router(rbac_router.router,    prefix="/api/rbac",    tags=["RBAC & Users"])
 
 
 @app.get("/")

@@ -24,14 +24,23 @@ import Events from '../../components/pages/Events';
 import Slos from '../../components/pages/Slos';
 import Security from '../../components/pages/Security';
 import Usage from '../../components/pages/Usage';
+import TandoQL from '../../components/pages/TandoQL';
+import GenAi from '../../components/pages/GenAi';
+import Errors from '../../components/pages/Errors';
+import Rum from '../../components/pages/Rum';
+import Containers from '../../components/pages/Containers';
+import DataOps from '../../components/pages/DataOps';
+import Rbac from '../../components/pages/Rbac';
 import Insights from '../../components/pages/Insights';
 import InsightStrip from '../../components/InsightStrip';
 import InfoOverlay from '../../components/InfoOverlay';
+import CommandPalette from '../../components/CommandPalette';
 import { useHealthCheck } from '../../hooks/useHealthCheck';
 import { PredictiveSummary } from '../../types/otel';
-import { HelpCircle, RefreshCw, Menu, ChevronRight, Activity } from 'lucide-react';
+import { HelpCircle, RefreshCw, Menu, ChevronRight, Activity, Search, BookOpen } from 'lucide-react';
 
 import AuthGate from '../../components/AuthGate';
+import { LanguageToggle, PAGE_DESC_ID, PAGE_TITLES_ID, useI18n } from '../../lib/i18n';
 
 const apiBase = '/api';
 
@@ -40,6 +49,7 @@ export default function Home() {
 }
 
 function Dashboard() {
+  const { lang, t } = useI18n();
   const [currentPage, setCurrentPage] = useState<string>('overview');
   const [pageParams, setPageParams] = useState<Record<string, string>>({});
   const navigate = (page: string, params: Record<string, string> = {}) => {
@@ -52,6 +62,18 @@ function Dashboard() {
   const [summary, setSummary] = useState<PredictiveSummary | null>(null);
   const [summaryLoading, setSummaryLoading] = useState<boolean>(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen(o => !o);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
   
   const health = useHealthCheck(apiBase);
 
@@ -225,7 +247,14 @@ function Dashboard() {
       case 'events': return <Events navigate={navigate} />;
       case 'slos': return <Slos />;
       case 'security': return <Security />;
+      case 'rbac': return <Rbac />;
       case 'usage': return <Usage />;
+      case 'tandoql': return <TandoQL />;
+      case 'genai': return <GenAi />;
+      case 'errors': return <Errors navigate={navigate} />;
+      case 'rum': return <Rum />;
+      case 'containers': return <Containers />;
+      case 'dataops': return <DataOps />;
 
       default:
         return (
@@ -249,7 +278,14 @@ function Dashboard() {
       case 'events': return 'Event Stream';
       case 'slos': return 'Service Level Objectives';
       case 'security': return 'Security & Compliance';
+      case 'rbac': return 'RBAC & Access Management';
       case 'usage': return 'Data Usage & Retention';
+      case 'tandoql': return 'TandoQL Explorer';
+      case 'genai': return 'GenAI / LLM Observability';
+      case 'errors': return 'Error Tracking';
+      case 'rum': return 'Real User Monitoring (RUM)';
+      case 'containers': return 'Containers & eBPF Topology';
+      case 'dataops': return 'DataOps & SRE Runbooks';
       case 'insights': return 'AI Insights';
       case 'predictive': return 'Capacity Forecasts';
       case 'detective': return 'Anomaly Explorer';
@@ -261,6 +297,13 @@ function Dashboard() {
   };
 
   const pageDescriptions: Record<string, string> = {
+    tandoql: 'Unified, safe, parameterized query language across traces, logs and metrics.',
+    rbac: 'Role-based access control, permission matrix, and admin user management.',
+    dataops: 'Data pipeline freshness (Airflow/Ranu) and approval-gated autonomous SRE runbooks.',
+    containers: 'Container/host metrics, live cross-service topology, and zero-touch eBPF (Beyla) readiness.',
+    rum: 'Core Web Vitals (LCP, INP, CLS, TTFB), page views, and browser JS error tracking.',
+    errors: 'Unified error tracking inbox grouping trace exceptions and ERROR logs with sample trace links.',
+    genai: 'OpenTelemetry gen_ai.* monitoring for token usage, latency, errors and estimated USD cost.',
     insights: 'Anomalies detected automatically across every service, log stream and host — correlated into stories with a probable origin, impact and AI analysis.',
     predictive: 'Forward-looking capacity forecasts (Prophet) for memory, CPU and transaction volume, refreshed on open.',
     detective: 'Deep-dive ML detectors: multivariate metric anomalies, log pattern clustering, and trace shape deviations.',
@@ -299,9 +342,9 @@ function Dashboard() {
         <header className="h-[68px] border-b border-border-subtle bg-surface-card/95 px-5 md:px-8 flex items-center justify-between flex-shrink-0 select-none">
           <div className="flex items-center gap-3 min-w-0">
             <button className="lg:hidden p-2 -ml-2 rounded-lg hover:bg-surface-hover" aria-label="Open navigation" onClick={() => setMobileNavOpen(true)}><Menu className="w-5 h-5" /></button>
-            <span className="text-xs font-bold text-text-tertiary hidden sm:inline">Workspace</span>
+            <span className="text-xs font-bold text-text-tertiary hidden sm:inline">{t('Workspace', 'Ruang Kerja')}</span>
             <ChevronRight className="w-3.5 h-3.5 text-text-tertiary hidden sm:inline" />
-            <span className="text-sm font-bold text-text-primary truncate">{getPageHeaderTitle()}</span>
+            <span className="text-sm font-bold text-text-primary truncate">{lang === 'id' ? (PAGE_TITLES_ID[currentPage] || getPageHeaderTitle()) : getPageHeaderTitle()}</span>
           </div>
 
           <div className="flex items-center gap-4">
@@ -316,6 +359,13 @@ function Dashboard() {
                 <span>Refresh stats</span>
               </button>
             )}
+            <button type="button" onClick={() => setPaletteOpen(true)} className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-border-medium bg-surface-hover/60 hover:border-indosat-magenta text-xs font-semibold text-text-secondary cursor-pointer transition-colors" title="Cmd+K">
+              <Search className="w-3.5 h-3.5" /> <span>{t('Search…', 'Cari…')}</span> <kbd className="text-[10px] font-mono px-1 rounded bg-white border border-border-subtle">⌘K</kbd>
+            </button>
+            <a href="https://tando.iohtechco.com/docs/internal/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border-medium bg-surface-card hover:border-indosat-magenta hover:text-indosat-magenta text-xs font-bold text-text-secondary transition-colors whitespace-nowrap">
+              <BookOpen className="w-3.5 h-3.5" /> <span>{t('Technical Docs', 'Docs Teknis')}</span>
+            </a>
+            <LanguageToggle />
             <img className="hidden xl:block w-[126px] h-auto" src="/indosat-business.png" alt="Indosat Business" width="2306" height="805" />
           </div>
         </header>
@@ -326,10 +376,10 @@ function Dashboard() {
             <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <div className="flex items-center gap-2 mb-2 text-[11px] font-extrabold uppercase tracking-[0.16em] text-indosat-magenta"><Activity className="w-3.5 h-3.5" /> Operations intelligence</div>
-                <h1 className="text-2xl md:text-[32px] leading-tight font-extrabold tracking-tight text-text-primary">{getPageHeaderTitle()}</h1>
-                <p className="mt-2 text-sm text-text-secondary">{pageDescriptions[currentPage]}</p>
+                <h1 className="text-2xl md:text-[32px] leading-tight font-extrabold tracking-tight text-text-primary">{lang === 'id' ? (PAGE_TITLES_ID[currentPage] || getPageHeaderTitle()) : getPageHeaderTitle()}</h1>
+                <p className="mt-2 text-sm text-text-secondary">{lang === 'id' ? (PAGE_DESC_ID[currentPage] || pageDescriptions[currentPage]) : pageDescriptions[currentPage]}</p>
               </div>
-              <div className="flex items-center gap-2 self-start rounded-full border border-border-medium bg-white px-3 py-1.5 text-xs font-bold text-text-secondary"><span className={`w-2 h-2 rounded-full ${health === 'ok' ? 'bg-status-ok' : health === 'checking' ? 'bg-status-warning' : 'bg-status-error'}`} /> {health === 'ok' ? 'Systems connected' : health === 'checking' ? 'Checking connection' : 'Connection issue'}</div>
+              <div className="flex items-center gap-2 self-start rounded-full border border-border-medium bg-white px-3 py-1.5 text-xs font-bold text-text-secondary"><span className={`w-2 h-2 rounded-full ${health === 'ok' ? 'bg-status-ok' : health === 'checking' ? 'bg-status-warning' : 'bg-status-error'}`} /> {health === 'ok' ? t('Systems connected', 'Sistem terhubung') : health === 'checking' ? t('Checking connection', 'Memeriksa koneksi') : t('Connection issue', 'Gangguan koneksi')}</div>
             </div>
             {renderActiveTab()}
           </div>
@@ -337,6 +387,7 @@ function Dashboard() {
       </div>
 
       {/* Shared Info Educational Overlay Modal */}
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} onNavigate={page => navigate(page)} />
       <InfoOverlay 
         moduleId={infoModuleId} 
         onClose={() => setInfoModuleId(null)} 

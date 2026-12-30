@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Nunito } from "next/font/google";
 import "./globals.css";
+import { I18nProvider } from "../lib/i18n";
 
 const nunito = Nunito({
   subsets: ["latin"],
@@ -28,7 +29,7 @@ export default function RootLayout({
       className={`${nunito.variable} h-full antialiased`}
     >
       <body className={`${nunito.className} min-h-full flex flex-col bg-bg-main text-text-primary`}>
-        {children}
+        <I18nProvider>{children}</I18nProvider>
       </body>
     </html>
   );

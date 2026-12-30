@@ -1,0 +1,16 @@
+# Lightweight OTel Collector Agent for Ranu (GCP VM 35.219.58.170 / 10.250.10.4)
+# Memory-capped at 128 MiB; forwards gzip-compressed OTLP to Tando's central collector.
+# Set TANDO_OTLP_ENDPOINT and TANDO_INGEST_KEY in a private .env (never commit secrets).
+
+services:
+  ranu-otel-agent:
+    image: otel/opentelemetry-collector-contrib:0.105.0
+    container_name: ranu-otel-agent
+    restart: unless-stopped
+    mem_limit: 128m
+    command: ["--config=/etc/otel/agent.yaml"]
+    volumes:
+      - ./ranu-otel-agent.yaml:/etc/otel/agent.yaml:ro
+    environment:
+      TANDO_OTLP_ENDPOINT: "${TANDO_OTLP_ENDPOINT}"
+      TANDO_INGEST_KEY: "${TANDO_INGEST_KEY}"

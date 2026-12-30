@@ -116,7 +116,7 @@ def _login(credentials: Credentials, request: Request, response: Response):
     token = secrets.token_urlsafe(32)
     store_backend.set_session(token, {"username": credentials.username, "role": role, "exp": now + TTL}, TTL)
     response.set_cookie(COOKIE, token, max_age=TTL, httponly=True,
-                        secure=settings.portal_cookie_secure, samesite="strict", path="/api")
+                        secure=settings.portal_cookie_secure, samesite="strict", path="/")
     response.headers["Cache-Control"] = "no-store"
     return {"username": credentials.username, "role": role}
 
@@ -134,7 +134,7 @@ def logout(request: Request, response: Response):
     token = request.cookies.get(COOKIE, "")
     if token:
         get_session_store().delete_session(token)
-    response.delete_cookie(COOKIE, path="/api")
+    response.delete_cookie(COOKIE, path="/")
     return {"ok": True}
 
 
@@ -210,10 +210,10 @@ def oidc_callback(code: str, state: str, request: Request, response: Response):
         {"username": username, "role": role, "oidc_sub": claims.get("sub", ""), "exp": now + TTL},
         TTL,
     )
-    redirect = RedirectResponse("/", status_code=302)
+    redirect = RedirectResponse("/portal", status_code=302)
     redirect.set_cookie(
         COOKIE, token, max_age=TTL, httponly=True,
-        secure=settings.portal_cookie_secure, samesite="strict", path="/api",
+        secure=settings.portal_cookie_secure, samesite="strict", path="/",
     )
     redirect.headers["Cache-Control"] = "no-store"
     _audit_login(request, username, role, 200)
