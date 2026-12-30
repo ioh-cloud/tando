@@ -6,7 +6,7 @@ import {
   MessageSquareCode,
   BrainCircuit,
   ShieldAlert, X,
-  LayoutDashboard, Boxes, Waypoints, ScrollText, LineChart, Server, Globe, BellRing, Radio, Target, ShieldCheck, Database, Sparkles, Terminal, Bug, Gauge, Network, Workflow,
+  LayoutDashboard, Boxes, Waypoints, ScrollText, LineChart, Server, Globe, BellRing, Radio, Target, ShieldCheck, Database, Sparkles, Terminal, Bug, Gauge, Network, Workflow, BookOpen,
 } from 'lucide-react';
 import { HealthState } from '../hooks/useHealthCheck';
 import { GROUP_LABELS_ID, NAV_LABELS_ID, useI18n } from '../lib/i18n';
@@ -113,6 +113,15 @@ export default function Sidebar({ currentPage, onPageChange, health, mobileOpen,
 
       {/* Health Status Indicator */}
       <div className="p-5 border-t border-border-subtle bg-surface-hover/30">
+        <a
+          href="https://tando.iohtechco.com/docs/internal/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mb-4 w-full flex items-center gap-2.5 px-3.5 py-2 rounded-xl border border-border-medium bg-surface-card hover:border-indosat-magenta hover:text-indosat-magenta text-xs font-bold text-text-secondary transition-colors"
+        >
+          <BookOpen className="w-4 h-4 flex-shrink-0" />
+          <span>{t('Internal Docs', 'Dokumentasi Internal')}</span>
+        </a>
         <img className="sidebar-business-logo" src="/indosat-business.png" alt="Indosat Business" width="2306" height="805" />
         <div className="flex items-center gap-2.5 font-semibold text-xs text-text-secondary select-none">
           <span className={`w-2.5 h-2.5 rounded-full ${getHealthDotColor()}`} />
