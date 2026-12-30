@@ -65,7 +65,7 @@ export default function GenAi() {
         <Stat
           label="Errors"
           value={totals ? totals.errors.toLocaleString() : '—'}
-          tone={totals && totals.errors > 0 ? 'error' : 'ok'}
+          tone={totals && totals.errors > 0 ? 'critical' : 'ok'}
           sub="STATUS_CODE_ERROR"
         />
         <Stat label="Total Tokens" value={totals ? totals.total_tokens.toLocaleString() : '—'} sub="Input + Output" />
@@ -95,7 +95,7 @@ export default function GenAi() {
                 <td className="px-3 py-2 text-xs font-mono">{r.model}</td>
                 <td className="px-3 py-2 text-xs">{r.calls.toLocaleString()}</td>
                 <td className="px-3 py-2 text-xs">
-                  <Badge tone={r.error_rate_pct > 5 ? 'error' : r.error_rate_pct > 0 ? 'warn' : 'ok'}>
+                  <Badge tone={r.error_rate_pct > 5 ? 'critical' : r.error_rate_pct > 0 ? 'warning' : 'ok'}>
                     {r.error_rate_pct.toFixed(1)}%
                   </Badge>
                 </td>
