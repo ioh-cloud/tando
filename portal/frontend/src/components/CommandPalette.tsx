@@ -28,6 +28,7 @@ const ITEMS = [
   { id: 'slos', label: 'SLOs', group: 'Respond' },
   { id: 'events', label: 'Events', group: 'Respond' },
   { id: 'security', label: 'Security', group: 'Govern' },
+  { id: 'rbac', label: 'RBAC & Access', group: 'Govern' },
   { id: 'usage', label: 'Data Usage', group: 'Govern' },
 ];
 

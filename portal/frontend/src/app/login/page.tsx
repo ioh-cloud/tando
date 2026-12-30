@@ -30,6 +30,7 @@ import Errors from '../../components/pages/Errors';
 import Rum from '../../components/pages/Rum';
 import Containers from '../../components/pages/Containers';
 import DataOps from '../../components/pages/DataOps';
+import Rbac from '../../components/pages/Rbac';
 import Insights from '../../components/pages/Insights';
 import InsightStrip from '../../components/InsightStrip';
 import InfoOverlay from '../../components/InfoOverlay';
@@ -246,6 +247,7 @@ function Dashboard() {
       case 'events': return <Events navigate={navigate} />;
       case 'slos': return <Slos />;
       case 'security': return <Security />;
+      case 'rbac': return <Rbac />;
       case 'usage': return <Usage />;
       case 'tandoql': return <TandoQL />;
       case 'genai': return <GenAi />;
@@ -276,6 +278,7 @@ function Dashboard() {
       case 'events': return 'Event Stream';
       case 'slos': return 'Service Level Objectives';
       case 'security': return 'Security & Compliance';
+      case 'rbac': return 'RBAC & Access Management';
       case 'usage': return 'Data Usage & Retention';
       case 'tandoql': return 'TandoQL Explorer';
       case 'genai': return 'GenAI / LLM Observability';
@@ -295,6 +298,7 @@ function Dashboard() {
 
   const pageDescriptions: Record<string, string> = {
     tandoql: 'Unified, safe, parameterized query language across traces, logs and metrics.',
+    rbac: 'Role-based access control, permission matrix, and admin user management.',
     dataops: 'Data pipeline freshness (Airflow/Ranu) and approval-gated autonomous SRE runbooks.',
     containers: 'Container/host metrics, live cross-service topology, and zero-touch eBPF (Beyla) readiness.',
     rum: 'Core Web Vitals (LCP, INP, CLS, TTFB), page views, and browser JS error tracking.',

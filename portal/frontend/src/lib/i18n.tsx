@@ -115,6 +115,7 @@ export const NAV_LABELS_ID: Record<string, string> = {
   slos: 'SLO',
   events: 'Peristiwa',
   security: 'Keamanan',
+  rbac: 'RBAC & Akses',
   usage: 'Penggunaan Data',
 };
 
@@ -129,6 +130,7 @@ export const PAGE_TITLES_ID: Record<string, string> = {
   events: 'Aliran Peristiwa',
   slos: 'Service Level Objectives',
   security: 'Keamanan & Kepatuhan',
+  rbac: 'RBAC & Manajemen Akses',
   usage: 'Penggunaan Data & Retensi',
   tandoql: 'Penjelajah TandoQL',
   errors: 'Kotak Masuk Error',
@@ -145,6 +147,7 @@ export const PAGE_TITLES_ID: Record<string, string> = {
 
 export const PAGE_DESC_ID: Record<string, string> = {
   tandoql: 'Bahasa kueri terpadu yang aman dan terparameterisasi untuk trace, log, dan metrik.',
+  rbac: 'Kontrol akses berbasis peran, matriks hak akses, dan manajemen pengguna admin.',
   dataops: 'Freshness pipeline data (Airflow/Ranu) dan runbook SRE dengan persetujuan manusia.',
   containers: 'Metrik container/host, topologi layanan langsung, dan panduan zero-touch eBPF (Beyla).',
   rum: 'Core Web Vitals (LCP, INP, CLS, TTFB), tampilan halaman, dan error JS browser.',

@@ -6,7 +6,7 @@ import {
   MessageSquareCode,
   BrainCircuit,
   ShieldAlert, X,
-  LayoutDashboard, Boxes, Waypoints, ScrollText, LineChart, Server, Globe, BellRing, Radio, Target, ShieldCheck, Database, Sparkles, Terminal, Bug, Gauge, Network, Workflow, BookOpen,
+  LayoutDashboard, Boxes, Waypoints, ScrollText, LineChart, Server, Globe, BellRing, Radio, Target, ShieldCheck, Database, Sparkles, Terminal, Bug, Gauge, Network, Workflow, BookOpen, Users,
 } from 'lucide-react';
 import { HealthState } from '../hooks/useHealthCheck';
 import { GROUP_LABELS_ID, NAV_LABELS_ID, useI18n } from '../lib/i18n';
@@ -45,6 +45,7 @@ export default function Sidebar({ currentPage, onPageChange, health, mobileOpen,
     { id: 'slos', label: 'SLOs', group: 'Respond', icon: Target },
     { id: 'events', label: 'Events', group: 'Respond', icon: Radio },
     { id: 'security', label: 'Security', group: 'Govern', icon: ShieldCheck },
+    { id: 'rbac', label: 'RBAC & Access', group: 'Govern', icon: Users },
     { id: 'usage', label: 'Data Usage', group: 'Govern', icon: Database },
   ];
 
