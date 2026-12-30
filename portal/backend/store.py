@@ -11,9 +11,11 @@ import threading
 import time
 from contextlib import contextmanager
 from config import get_settings
+from sql_compat import is_postgres_backend, qmark_to_pyformat
 
 _lock = threading.RLock()
 _conn: sqlite3.Connection | None = None
+_pg_dsn: str = ""
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS monitors (
@@ -118,10 +120,18 @@ CREATE INDEX IF NOT EXISTS audit_ts ON audit(ts);
 """
 
 
+def _use_postgres() -> bool:
+    settings = get_settings()
+    return is_postgres_backend(settings.tando_state_backend) and bool(settings.tando_postgres_dsn)
+
+
 def connect(path: str | None = None) -> sqlite3.Connection:
     """Open (or reopen, for tests) the store and apply the schema."""
-    global _conn
+    global _conn, _pg_dsn
     with _lock:
+        if _use_postgres():
+            _pg_dsn = get_settings().tando_postgres_dsn
+            return None  # type: ignore[return-value]
         path = path or get_settings().tando_db_path
         if path != ":memory:":
             os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
@@ -140,6 +150,13 @@ def _db() -> sqlite3.Connection:
 
 @contextmanager
 def transaction():
+    if _use_postgres():
+        import psycopg
+
+        with psycopg.connect(_pg_dsn or get_settings().tando_postgres_dsn, autocommit=False) as pconn:
+            yield pconn
+            pconn.commit()
+        return
     with _lock:
         conn = _db()
         conn.execute("BEGIN IMMEDIATE")
@@ -151,7 +168,7 @@ def transaction():
             raise
 
 
-def _row(row: sqlite3.Row | None) -> dict | None:
+def _row(row: sqlite3.Row | dict | None) -> dict | None:
     if row is None:
         return None
     out = dict(row)
@@ -165,17 +182,47 @@ def _row(row: sqlite3.Row | None) -> dict | None:
 
 
 def rows(sql: str, params: tuple | list = ()) -> list[dict]:
+    if _use_postgres():
+        import psycopg
+        from psycopg.rows import dict_row
+
+        with psycopg.connect(_pg_dsn or get_settings().tando_postgres_dsn, row_factory=dict_row) as pconn:
+            with pconn.cursor() as cur:
+                cur.execute(qmark_to_pyformat(sql), tuple(params))
+                return [_row(r) for r in cur.fetchall()]
     with _lock:
         return [_row(r) for r in _db().execute(sql, params).fetchall()]
 
 
 def one(sql: str, params: tuple | list = ()) -> dict | None:
+    if _use_postgres():
+        import psycopg
+        from psycopg.rows import dict_row
+
+        with psycopg.connect(_pg_dsn or get_settings().tando_postgres_dsn, row_factory=dict_row) as pconn:
+            with pconn.cursor() as cur:
+                cur.execute(qmark_to_pyformat(sql), tuple(params))
+                return _row(cur.fetchone())
     with _lock:
         return _row(_db().execute(sql, params).fetchone())
 
 
 def execute(sql: str, params: tuple | list = ()) -> int:
-    """Run a write and return lastrowid."""
+    """Run a write and return lastrowid (or inserted id via RETURNING id on Postgres)."""
+    if _use_postgres():
+        import psycopg
+
+        pg_sql = qmark_to_pyformat(sql).rstrip().rstrip(";")
+        wants_id = pg_sql.lstrip().upper().startswith("INSERT") and "RETURNING" not in pg_sql.upper()
+        if wants_id:
+            pg_sql = f"{pg_sql} RETURNING id"
+        with psycopg.connect(_pg_dsn or get_settings().tando_postgres_dsn, autocommit=True) as pconn:
+            with pconn.cursor() as cur:
+                cur.execute(pg_sql, tuple(params))
+                if wants_id:
+                    row = cur.fetchone()
+                    return int(row[0]) if row else 0
+                return cur.rowcount or 0
     with _lock:
         return _db().execute(sql, params).lastrowid
 

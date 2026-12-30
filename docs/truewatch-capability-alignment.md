@@ -52,7 +52,7 @@ Six monitors (payment and order error rate, order and inventory p95, payment err
 
 ## Findings while building
 
-- The live ClickHouse tables have a **3-day TTL**, while `observability/otel-collector/config.yaml` sets `ttl_days: 30`. The tables were created with 3 days and the collector setting does not change existing tables. SLO windows longer than 3 days have partial data; the SLO page shows the coverage.
+- **Resolved (verified 30 Dec 2026):** All live ClickHouse `otel_*` tables now enforce a **30-day TTL** (`TTL toDateTime(...) + toIntervalDay(30)`), matching `observability/otel-collector/config.yaml`. (Earlier recovery notes recorded a 3-day TTL before table alignment.)
 - `payment-service` fails every Prometheus scrape: `ValueError: Invalid metric name: payment_amount_dollars_$`. The histogram's `unit="$"` (`observability/payment-service/main.py:76`) becomes part of the exported name. Changing the unit to `"USD"` or `"1"` would fix it.
 - Before this change, `GET /api/diagnostic/correlate?service=…` and `POST /api/diagnostic/summarize` put the `service` value directly into SQL. Both are parameterized now.
 - The chat page rendered user text and model output as raw HTML. Both are escaped now.
