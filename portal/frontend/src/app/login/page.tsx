@@ -24,6 +24,8 @@ import Events from '../../components/pages/Events';
 import Slos from '../../components/pages/Slos';
 import Security from '../../components/pages/Security';
 import Usage from '../../components/pages/Usage';
+import TandoQL from '../../components/pages/TandoQL';
+import GenAi from '../../components/pages/GenAi';
 import Insights from '../../components/pages/Insights';
 import InsightStrip from '../../components/InsightStrip';
 import InfoOverlay from '../../components/InfoOverlay';
@@ -226,6 +228,8 @@ function Dashboard() {
       case 'slos': return <Slos />;
       case 'security': return <Security />;
       case 'usage': return <Usage />;
+      case 'tandoql': return <TandoQL />;
+      case 'genai': return <GenAi />;
 
       default:
         return (
@@ -250,6 +254,8 @@ function Dashboard() {
       case 'slos': return 'Service Level Objectives';
       case 'security': return 'Security & Compliance';
       case 'usage': return 'Data Usage & Retention';
+      case 'tandoql': return 'TandoQL Explorer';
+      case 'genai': return 'GenAI / LLM Observability';
       case 'insights': return 'AI Insights';
       case 'predictive': return 'Capacity Forecasts';
       case 'detective': return 'Anomaly Explorer';
@@ -261,6 +267,8 @@ function Dashboard() {
   };
 
   const pageDescriptions: Record<string, string> = {
+    tandoql: 'Unified, safe, parameterized query language across traces, logs and metrics.',
+    genai: 'OpenTelemetry gen_ai.* monitoring for token usage, latency, errors and estimated USD cost.',
     insights: 'Anomalies detected automatically across every service, log stream and host — correlated into stories with a probable origin, impact and AI analysis.',
     predictive: 'Forward-looking capacity forecasts (Prophet) for memory, CPU and transaction volume, refreshed on open.',
     detective: 'Deep-dive ML detectors: multivariate metric anomalies, log pattern clustering, and trace shape deviations.',

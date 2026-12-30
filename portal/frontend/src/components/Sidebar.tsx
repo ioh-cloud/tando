@@ -6,7 +6,7 @@ import {
   MessageSquareCode,
   BrainCircuit,
   ShieldAlert, X,
-  LayoutDashboard, Boxes, Waypoints, ScrollText, LineChart, Server, Globe, BellRing, Radio, Target, ShieldCheck, Database,
+  LayoutDashboard, Boxes, Waypoints, ScrollText, LineChart, Server, Globe, BellRing, Radio, Target, ShieldCheck, Database, Sparkles, Terminal,
 } from 'lucide-react';
 import { HealthState } from '../hooks/useHealthCheck';
 
@@ -24,10 +24,12 @@ export default function Sidebar({ currentPage, onPageChange, health, mobileOpen,
     { id: 'apm', label: 'Services (APM)', group: 'Observe', icon: Boxes },
     { id: 'traces', label: 'Traces', group: 'Observe', icon: Waypoints },
     { id: 'logs', label: 'Logs', group: 'Observe', icon: ScrollText },
+    { id: 'tandoql', label: 'TandoQL', group: 'Observe', icon: Terminal },
     { id: 'metrics', label: 'Metrics', group: 'Observe', icon: LineChart },
     { id: 'infra', label: 'Infrastructure', group: 'Observe', icon: Server },
     { id: 'synthetics', label: 'Synthetics', group: 'Observe', icon: Globe },
     { id: 'insights', label: 'Insights Feed', group: 'AI Insights', icon: BrainCircuit },
+    { id: 'genai', label: 'GenAI / LLM', group: 'AI Insights', icon: Sparkles },
     { id: 'predictive', label: 'Forecasts', group: 'AI Insights', icon: TrendingUp },
     { id: 'detective', label: 'Anomaly Explorer', group: 'AI Insights', icon: Search },
     { id: 'diagnostic', label: 'Root Cause Analysis', group: 'AI Insights', icon: Activity },
