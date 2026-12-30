@@ -46,6 +46,11 @@ export default function AuthGate({ children }: { children: ReactNode }) {
       const session = await fetch('/api/auth/session', { cache: 'no-store' });
       if (!session.ok) throw new Error('Your session could not be started. Please contact your administrator.');
       form.reset();
+      const nextParam = new URLSearchParams(window.location.search).get('next') || '';
+      if (nextParam.startsWith('/') && !nextParam.startsWith('//')) {
+        window.location.assign(nextParam);
+        return;
+      }
       setUsername(data.username);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to connect. Please try again.');
