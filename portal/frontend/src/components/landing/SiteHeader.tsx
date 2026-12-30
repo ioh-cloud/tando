@@ -40,6 +40,7 @@ export default function SiteHeader() {
 
         <div className="site-actions">
           <LanguageToggle />
+          <a href="https://tando.iohtechco.com/docs/" target="_blank" rel="noopener noreferrer" className="site-btn site-btn-ghost">{t('Docs', 'Dokumentasi')}</a>
           <a href="/login" className="site-btn site-btn-ghost">{t('Sign in', 'Masuk')}</a>
           <a href="#contact" className="site-btn site-btn-primary">
             {t('Request a demo', 'Minta demo')} <ArrowRight size={16} aria-hidden="true" />

@@ -271,7 +271,7 @@ export default function LandingContent() {
             />
             <div className="site-grid-3">
               {resources.map(({ icon: Icon, title, text, href, cta }) => (
-                <a key={title} href={href} className="site-card site-resource">
+                <a key={title} href={href} target={href.startsWith('/docs') ? '_blank' : undefined} rel={href.startsWith('/docs') ? 'noopener noreferrer' : undefined} className="site-card site-resource">
                   <div className="site-icon site-icon-soft"><Icon size={22} aria-hidden="true" /></div>
                   <h3>{title}</h3>
                   <p>{text}</p>
@@ -292,7 +292,7 @@ export default function LandingContent() {
               </div>
               <div className="site-cta-actions">
                 <a href="/login" className="site-btn site-btn-dark site-btn-lg">{t('Sign in to portal', 'Masuk ke portal')} <ArrowRight size={18} aria-hidden="true" /></a>
-                <a href="/docs/" className="site-btn site-btn-outline site-btn-lg">{t('Read the documentation', 'Baca dokumentasi')}</a>
+                <a href="https://tando.iohtechco.com/docs/" target="_blank" rel="noopener noreferrer" className="site-btn site-btn-outline site-btn-lg">{t('Read the documentation', 'Baca dokumentasi')}</a>
               </div>
             </div>
           </div>
@@ -315,7 +315,7 @@ export default function LandingContent() {
           </div>
           <div>
             <h4>{t('Access', 'Akses')}</h4>
-            <a href="/login">{t('Customer portal', 'Portal pelanggan')}</a><a href="/docs/">{t('Documentation', 'Dokumentasi')}</a>
+            <a href="/login">{t('Customer portal', 'Portal pelanggan')}</a><a href="https://tando.iohtechco.com/docs/" target="_blank" rel="noopener noreferrer">{t('Documentation', 'Dokumentasi')}</a>
           </div>
         </div>
         <div className="site-container site-footer-bottom">
