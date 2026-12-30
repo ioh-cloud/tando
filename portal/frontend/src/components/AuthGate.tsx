@@ -96,6 +96,11 @@ export default function AuthGate({ children }: { children: ReactNode }) {
           <button className="login-submit" type="submit" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}<ArrowRight size={19} aria-hidden="true" /></button>
         </form>
         <p className="login-help">Need access? Contact your portal administrator. <a href="/">← Back to home</a></p>
+        <div style={{ marginTop: "12px", textAlign: "center" }}>
+          <a href="/api/auth/oidc/login" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "8px", width: "100%", padding: "11px 16px", borderRadius: "10px", border: "1px solid #cbd5e1", background: "#ffffff", color: "#0f172a", fontWeight: 700, fontSize: "13px", textDecoration: "none" }}>
+            <ShieldCheck size={16} aria-hidden="true" /> Sign in with Keycloak SSO
+          </a>
+        </div>
         <div className="login-security"><ShieldCheck size={16} aria-hidden="true" /> Authorized personnel only</div>
       </div>
       <footer>Indosat Business <span>•</span> Tando</footer>

@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field, model_validator
 import store
 from db import ro_rows
 from routers.apm import requests_rollup
+from slo_burn import evaluate_multi_window_burn
 
 router = APIRouter()
 
@@ -43,8 +44,16 @@ def evaluate(slo: dict, with_series: bool = False) -> dict:
     good = _good_expr(slo)
     row = ro_rows(f"""
         SELECT count() AS total, countIf({good}) AS good,
+               countIf(ts >= now() - INTERVAL 5 MINUTE) AS total_5m,
+               countIf({good} AND ts >= now() - INTERVAL 5 MINUTE) AS good_5m,
+               countIf(ts >= now() - INTERVAL 30 MINUTE) AS total_30m,
+               countIf({good} AND ts >= now() - INTERVAL 30 MINUTE) AS good_30m,
                countIf(ts >= now() - INTERVAL 1 HOUR) AS total_1h,
                countIf({good} AND ts >= now() - INTERVAL 1 HOUR) AS good_1h,
+               countIf(ts >= now() - INTERVAL 6 HOUR) AS total_6h,
+               countIf({good} AND ts >= now() - INTERVAL 6 HOUR) AS good_6h,
+               countIf(ts >= now() - INTERVAL 3 DAY) AS total_3d,
+               countIf({good} AND ts >= now() - INTERVAL 3 DAY) AS good_3d,
                toUnixTimestamp(min(ts)) AS oldest
         FROM ({requests})
     """, params)[0]
@@ -63,7 +72,15 @@ def evaluate(slo: dict, with_series: bool = False) -> dict:
     else:
         status = "healthy"
     covered_hours = (time.time() - row["oldest"]) / 3600 if row["total"] else 0
+    win_errors = {}
+    for w in ("5m", "30m", "1h", "6h", "3d"):
+        wt = row.get(f"total_{w}") or 0
+        wg = row.get(f"good_{w}") or 0
+        if wt:
+            win_errors[w] = (wt - wg) / wt
+    multi_burn = evaluate_multi_window_burn(win_errors, slo["target"] / 100.0) if win_errors else None
     out = {**slo, "current": None if sli is None else round(sli, 3),
+           "multi_window_burn": multi_burn,
            "current_1h": None if sli_1h is None else round(sli_1h, 3),
            "error_budget_remaining_pct": remaining, "burn_rate_1h": None if burn_1h is None else round(burn_1h, 2),
            "total_events": row["total"], "bad_events": row["total"] - row["good"],
