@@ -1,0 +1,15 @@
+# Example Caddy snippet for secure cross-cloud OTLP/HTTP ingress (G3: aws-iohtechco-web -> Tando)
+# NEVER expose raw port 4317/4318 to the public internet without TLS + authentication.
+# Replace <SHA256_OR_SECRET_TOKEN> via env var {$TANDO_OTLP_GATEWAY_TOKEN}.
+
+otlp.tando.iohtechco.com {
+    @authorized {
+        header Authorization "Bearer {$TANDO_OTLP_GATEWAY_TOKEN}"
+    }
+    handle @authorized {
+        reverse_proxy 127.0.0.1:4318
+    }
+    handle {
+        respond "Unauthorized" 401
+    }
+}
