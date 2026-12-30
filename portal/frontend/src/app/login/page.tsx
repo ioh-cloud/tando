@@ -29,6 +29,7 @@ import GenAi from '../../components/pages/GenAi';
 import Errors from '../../components/pages/Errors';
 import Rum from '../../components/pages/Rum';
 import Containers from '../../components/pages/Containers';
+import DataOps from '../../components/pages/DataOps';
 import Insights from '../../components/pages/Insights';
 import InsightStrip from '../../components/InsightStrip';
 import InfoOverlay from '../../components/InfoOverlay';
@@ -238,6 +239,7 @@ function Dashboard() {
       case 'errors': return <Errors navigate={navigate} />;
       case 'rum': return <Rum />;
       case 'containers': return <Containers />;
+      case 'dataops': return <DataOps />;
 
       default:
         return (
@@ -267,6 +269,7 @@ function Dashboard() {
       case 'errors': return 'Error Tracking';
       case 'rum': return 'Real User Monitoring (RUM)';
       case 'containers': return 'Containers & eBPF Topology';
+      case 'dataops': return 'DataOps & SRE Runbooks';
       case 'insights': return 'AI Insights';
       case 'predictive': return 'Capacity Forecasts';
       case 'detective': return 'Anomaly Explorer';
@@ -279,6 +282,7 @@ function Dashboard() {
 
   const pageDescriptions: Record<string, string> = {
     tandoql: 'Unified, safe, parameterized query language across traces, logs and metrics.',
+    dataops: 'Data pipeline freshness (Airflow/Ranu) and approval-gated autonomous SRE runbooks.',
     containers: 'Container/host metrics, live cross-service topology, and zero-touch eBPF (Beyla) readiness.',
     rum: 'Core Web Vitals (LCP, INP, CLS, TTFB), page views, and browser JS error tracking.',
     errors: 'Unified error tracking inbox grouping trace exceptions and ERROR logs with sample trace links.',

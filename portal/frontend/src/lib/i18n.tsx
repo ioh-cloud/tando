@@ -105,6 +105,7 @@ export const NAV_LABELS_ID: Record<string, string> = {
   containers: 'Container & eBPF',
   insights: 'Feed Wawasan AI',
   genai: 'GenAI / LLM',
+  dataops: 'DataOps & SRE',
   predictive: 'Prediksi Kapasitas',
   detective: 'Deteksi Anomali',
   diagnostic: 'Analisis Akar Masalah',
@@ -133,6 +134,7 @@ export const PAGE_TITLES_ID: Record<string, string> = {
   errors: 'Kotak Masuk Error',
   rum: 'Monitoring Pengguna Nyata (RUM)',
   containers: 'Topologi Container & eBPF',
+  dataops: 'DataOps & Runbook SRE',
   genai: 'Observability GenAI / LLM',
   insights: 'Wawasan AI',
   predictive: 'Prediksi Kapasitas',
@@ -143,6 +145,7 @@ export const PAGE_TITLES_ID: Record<string, string> = {
 
 export const PAGE_DESC_ID: Record<string, string> = {
   tandoql: 'Bahasa kueri terpadu yang aman dan terparameterisasi untuk trace, log, dan metrik.',
+  dataops: 'Freshness pipeline data (Airflow/Ranu) dan runbook SRE dengan persetujuan manusia.',
   containers: 'Metrik container/host, topologi layanan langsung, dan panduan zero-touch eBPF (Beyla).',
   rum: 'Core Web Vitals (LCP, INP, CLS, TTFB), tampilan halaman, dan error JS browser.',
   errors: 'Kotak masuk pelacakan error terpadu yang mengelompokkan exception trace dan log ERROR dengan tautan trace sampel.',
