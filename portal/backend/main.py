@@ -17,6 +17,7 @@ from config import get_settings
 from routers import health, predictive, detective, diagnostic, chatbot
 from routers import apm, explorer, infra, monitors, slos, synthetics, security, usage
 from routers import insights as insights_router
+from routers import query as query_router
 
 load_dotenv()
 log = logging.getLogger("tando")
@@ -64,7 +65,13 @@ PUBLIC = {
     "/api/auth/oidc/callback",
 }
 # POST endpoints that only read data, so viewers may call them.
-VIEWER_POSTS = {"/api/chatbot/chat", "/api/diagnostic/summarize", "/api/monitors/preview"}
+VIEWER_POSTS = {
+    "/api/chatbot/chat",
+    "/api/diagnostic/summarize",
+    "/api/monitors/preview",
+    "/api/query/compile",
+    "/api/query/execute",
+}
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 
 
@@ -119,6 +126,7 @@ app.include_router(slos.router,        prefix="/api/slos",        tags=["SLOs"])
 app.include_router(synthetics.router,  prefix="/api/synthetics",  tags=["Synthetics"])
 app.include_router(security.router,    prefix="/api/security",    tags=["Security"])
 app.include_router(usage.router,       prefix="/api/usage",       tags=["Usage"])
+app.include_router(query_router.router, prefix="/api/query",      tags=["TandoQL"])
 
 
 @app.get("/")
