@@ -28,6 +28,7 @@ import TandoQL from '../../components/pages/TandoQL';
 import GenAi from '../../components/pages/GenAi';
 import Errors from '../../components/pages/Errors';
 import Rum from '../../components/pages/Rum';
+import Containers from '../../components/pages/Containers';
 import Insights from '../../components/pages/Insights';
 import InsightStrip from '../../components/InsightStrip';
 import InfoOverlay from '../../components/InfoOverlay';
@@ -236,6 +237,7 @@ function Dashboard() {
       case 'genai': return <GenAi />;
       case 'errors': return <Errors navigate={navigate} />;
       case 'rum': return <Rum />;
+      case 'containers': return <Containers />;
 
       default:
         return (
@@ -264,6 +266,7 @@ function Dashboard() {
       case 'genai': return 'GenAI / LLM Observability';
       case 'errors': return 'Error Tracking';
       case 'rum': return 'Real User Monitoring (RUM)';
+      case 'containers': return 'Containers & eBPF Topology';
       case 'insights': return 'AI Insights';
       case 'predictive': return 'Capacity Forecasts';
       case 'detective': return 'Anomaly Explorer';
@@ -276,6 +279,7 @@ function Dashboard() {
 
   const pageDescriptions: Record<string, string> = {
     tandoql: 'Unified, safe, parameterized query language across traces, logs and metrics.',
+    containers: 'Container/host metrics, live cross-service topology, and zero-touch eBPF (Beyla) readiness.',
     rum: 'Core Web Vitals (LCP, INP, CLS, TTFB), page views, and browser JS error tracking.',
     errors: 'Unified error tracking inbox grouping trace exceptions and ERROR logs with sample trace links.',
     genai: 'OpenTelemetry gen_ai.* monitoring for token usage, latency, errors and estimated USD cost.',

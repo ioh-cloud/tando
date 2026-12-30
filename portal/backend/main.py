@@ -22,6 +22,7 @@ from routers import query as query_router
 from routers import genai as genai_router
 from routers import errors as errors_router
 from routers import rum as rum_router
+from routers import containers as containers_router
 
 load_dotenv()
 log = logging.getLogger("tando")
@@ -142,6 +143,7 @@ app.include_router(query_router.router, prefix="/api/query",      tags=["TandoQL
 app.include_router(genai_router.router, prefix="/api/genai",      tags=["GenAI Observability"])
 app.include_router(errors_router.router, prefix="/api/errors",    tags=["Error Tracking"])
 app.include_router(rum_router.router,    prefix="/api/rum",       tags=["Browser RUM"])
+app.include_router(containers_router.router, prefix="/api/containers", tags=["Containers & Topology"])
 
 
 @app.get("/")
