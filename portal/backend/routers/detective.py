@@ -34,22 +34,37 @@ async def detect_anomalies(
 
     interval = 1  # 1-minute buckets
 
-    metrics = [
-        ("payment_duration",   "otel_metrics_histogram", "order_duration_seconds",       "avg(Sum / nullIf(Count, 0))"),
-        ("payment_failures",   "otel_metrics_sum",       "payment_failures_total",        "sum(Value)"),
-        ("cache_misses",       "otel_metrics_sum",       "inventory_cache_misses_total",  "sum(Value)"),
-        ("order_errors",       "otel_metrics_sum",       "order_errors_total",            "sum(Value)"),
-        ("node_load",          "otel_metrics_gauge",     "node_load1",                    "avg(Value)"),
-    ]
+    # Dynamically discover active metrics from OTel data (works for any service,
+    # while prioritizing latency, error/failure counters, and host load signals).
+    def _discover_metrics(table: str, priority_pattern: str, limit: int) -> list[str]:
+        disc_sql = f"""
+            SELECT MetricName
+            FROM otel.{table}
+            WHERE TimeUnix >= now() - INTERVAL {hours} HOUR
+            GROUP BY MetricName
+            ORDER BY match(lower(MetricName), '{priority_pattern}') DESC, count() DESC
+            LIMIT {limit}
+        """
+        df_m = query_df(disc_sql)
+        return [str(m) for m in df_m["MetricName"].tolist()] if not df_m.empty else []
+
+    metrics = []
+    for m in _discover_metrics("otel_metrics_histogram", "duration|latency|seconds|ms", 2):
+        metrics.append((m, "otel_metrics_histogram", m, "avg(Sum / nullIf(Count, 0))"))
+    for m in _discover_metrics("otel_metrics_sum", "error|fail|timeout|miss", 3):
+        metrics.append((m, "otel_metrics_sum", m, "sum(Value)"))
+    for m in _discover_metrics("otel_metrics_gauge", "load|cpu|memory|mem", 2):
+        metrics.append((m, "otel_metrics_gauge", m, "avg(Value)"))
 
     dfs = []
     for col_name, table, metric, agg in metrics:
+        safe_metric = metric.replace("'", "")
         sql = f"""
             SELECT
                 toStartOfInterval(TimeUnix, INTERVAL {interval} MINUTE) AS ts,
                 {agg} AS val
             FROM otel.{table}
-            WHERE MetricName = '{metric}'
+            WHERE MetricName = '{safe_metric}'
               AND TimeUnix >= now() - INTERVAL {hours} HOUR
             GROUP BY ts ORDER BY ts ASC
         """

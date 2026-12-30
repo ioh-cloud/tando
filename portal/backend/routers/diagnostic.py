@@ -201,7 +201,8 @@ async def correlate_telemetry(
     """
     log_df = ro_df(log_sql, params)
 
-    # Metric summary
+    # Metric summary (dynamically discover active counters; prioritize error/failure signals)
+    metric_svc_filter = "AND ResourceAttributes['service.name'] = {svc:String}" if service else ""
     metric_sql = f"""
         SELECT
             MetricName,
@@ -209,13 +210,10 @@ async def correlate_telemetry(
             max(Value) AS max_val
         FROM otel.otel_metrics_sum
         WHERE TimeUnix >= now() - INTERVAL {hours} HOUR
-          AND MetricName IN (
-              'payment_failures_total',
-              'order_errors_total',
-              'orders_total',
-              'inventory_cache_misses_total'
-          )
+          {metric_svc_filter}
         GROUP BY MetricName
+        ORDER BY match(lower(MetricName), 'error|fail|timeout|miss') DESC, count() DESC
+        LIMIT 8
     """
     metric_df = ro_df(metric_sql, params)
 
@@ -315,13 +313,16 @@ async def summarize_incident(req: SummarizeRequest):
     log_df = ro_df(log_sql, params)
     signals["error_logs"] = log_df.to_dict(orient="records") if not log_df.empty else []
 
-    # Metric anomalies
+    # Metric anomalies (dynamically discover top error/failure/active counters)
+    metric_svc_filter = "AND ResourceAttributes['service.name'] = {svc:String}" if req.service else ""
     metric_sql = f"""
         SELECT MetricName, sum(Value) AS total
         FROM otel.otel_metrics_sum
         WHERE TimeUnix >= now() - INTERVAL {req.hours} HOUR
-          AND MetricName IN ('payment_failures_total', 'order_errors_total')
+          {metric_svc_filter}
         GROUP BY MetricName
+        ORDER BY match(lower(MetricName), 'error|fail|timeout|miss') DESC, total DESC
+        LIMIT 6
     """
     metric_df = ro_df(metric_sql, params)
     signals["metric_totals"] = metric_df.to_dict(orient="records") if not metric_df.empty else []
