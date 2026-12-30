@@ -33,9 +33,10 @@ import DataOps from '../../components/pages/DataOps';
 import Insights from '../../components/pages/Insights';
 import InsightStrip from '../../components/InsightStrip';
 import InfoOverlay from '../../components/InfoOverlay';
+import CommandPalette from '../../components/CommandPalette';
 import { useHealthCheck } from '../../hooks/useHealthCheck';
 import { PredictiveSummary } from '../../types/otel';
-import { HelpCircle, RefreshCw, Menu, ChevronRight, Activity } from 'lucide-react';
+import { HelpCircle, RefreshCw, Menu, ChevronRight, Activity, Search } from 'lucide-react';
 
 import AuthGate from '../../components/AuthGate';
 import { LanguageToggle, PAGE_DESC_ID, PAGE_TITLES_ID, useI18n } from '../../lib/i18n';
@@ -60,6 +61,18 @@ function Dashboard() {
   const [summary, setSummary] = useState<PredictiveSummary | null>(null);
   const [summaryLoading, setSummaryLoading] = useState<boolean>(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen(o => !o);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
   
   const health = useHealthCheck(apiBase);
 
@@ -342,6 +355,9 @@ function Dashboard() {
                 <span>Refresh stats</span>
               </button>
             )}
+            <button type="button" onClick={() => setPaletteOpen(true)} className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-border-medium bg-surface-hover/60 hover:border-indosat-magenta text-xs font-semibold text-text-secondary cursor-pointer transition-colors" title="Cmd+K">
+              <Search className="w-3.5 h-3.5" /> <span>{t('Search…', 'Cari…')}</span> <kbd className="text-[10px] font-mono px-1 rounded bg-white border border-border-subtle">⌘K</kbd>
+            </button>
             <LanguageToggle />
             <img className="hidden xl:block w-[126px] h-auto" src="/indosat-business.png" alt="Indosat Business" width="2306" height="805" />
           </div>
@@ -364,6 +380,7 @@ function Dashboard() {
       </div>
 
       {/* Shared Info Educational Overlay Modal */}
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} onNavigate={page => navigate(page)} />
       <InfoOverlay 
         moduleId={infoModuleId} 
         onClose={() => setInfoModuleId(null)} 

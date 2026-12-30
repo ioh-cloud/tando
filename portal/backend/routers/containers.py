@@ -16,11 +16,15 @@ def container_summary(hours: int = Query(default=6, ge=1, le=168)):
             count() AS samples,
             round(avg(Value), 3) AS avg_val,
             round(max(Value), 3) AS max_val
-        FROM otel.otel_metrics_gauge
-        WHERE TimeUnix >= now() - INTERVAL {hours} HOUR
-          AND (
-              match(lower(MetricName), '^(container|k8s|docker|system\\.cpu|system\\.memory|node_cpu|node_memory|node_load)')
-          )
+        FROM (
+            SELECT MetricName, Value FROM otel.otel_metrics_gauge
+            WHERE TimeUnix >= now() - INTERVAL {hours} HOUR
+              AND match(lower(MetricName), '^(container|k8s|docker|system\\.cpu|system\\.memory|node_cpu|node_memory|node_load)')
+            UNION ALL
+            SELECT MetricName, Value FROM otel.otel_metrics_sum
+            WHERE TimeUnix >= now() - INTERVAL {hours} HOUR
+              AND match(lower(MetricName), '^(container|k8s|docker|system\\.cpu|system\\.memory|node_cpu|node_memory|node_load)')
+        )
         GROUP BY MetricName
         ORDER BY samples DESC
         LIMIT 25

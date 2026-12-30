@@ -37,6 +37,16 @@ export default function Slos() {
                   <span>Burn rate (1h): <strong>{s.burn_rate_1h === null ? '—' : `${s.burn_rate_1h}×`}</strong></span>
                   <span>Bad: <strong>{fmt.num(s.bad_events)}</strong> / {fmt.num(s.allowed_bad_events)} allowed</span>
                 </div>
+                {s.multi_window_burn && (
+                  <div className="mt-2.5 flex items-center gap-2 text-[11px]">
+                    <Badge tone={s.multi_window_burn.status === 'firing' ? (s.multi_window_burn.severity === 'critical' ? 'critical' : 'warning') : 'ok'} icon={false}>
+                      SRE {s.multi_window_burn.status === 'firing' ? `${s.multi_window_burn.action}: ${s.multi_window_burn.severity}` : 'burn ok'}
+                    </Badge>
+                    {s.multi_window_burn.burn_rates?.['5m'] !== undefined && (
+                      <span className="text-text-tertiary font-mono">5m:{s.multi_window_burn.burn_rates['5m']}× · 1h:{s.multi_window_burn.burn_rates['1h'] ?? '—'}×</span>
+                    )}
+                  </div>
+                )}
                 {s.data_coverage_hours < s.window_days * 24 && <div className="text-[11px] text-status-warning mt-2">Only {s.data_coverage_hours}h of data in the {s.window_days}d window (check retention).</div>}
               </button>
             );
