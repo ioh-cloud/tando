@@ -56,7 +56,13 @@ app = FastAPI(
 
 app.include_router(auth_router, prefix="/api/auth", tags=["Authentication"])
 
-PUBLIC = {"/api/auth/login", "/api/auth/session", "/api/auth/logout"}
+PUBLIC = {
+    "/api/auth/login",
+    "/api/auth/session",
+    "/api/auth/logout",
+    "/api/auth/oidc/login",
+    "/api/auth/oidc/callback",
+}
 # POST endpoints that only read data, so viewers may call them.
 VIEWER_POSTS = {"/api/chatbot/chat", "/api/diagnostic/summarize", "/api/monitors/preview"}
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}

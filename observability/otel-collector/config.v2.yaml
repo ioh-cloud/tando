@@ -1,0 +1,121 @@
+# Tando OTel Collector v2 — Single Telemetry Store (ClickHouse) + FinOps + PII Redaction
+# Validate before cutover:
+#   otelcol-contrib validate --config=/path/to/config.v2.yaml
+# Keep the legacy config.yaml until 7-day parity check completes.
+
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+  # Meta-monitoring only (keep ultra-lightweight infra scrape)
+  prometheus:
+    config:
+      scrape_configs:
+        - job_name: "node-exporter"
+          scrape_interval: 30s
+          static_configs:
+            - targets: ["node-exporter:9100"]
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 512
+    spike_limit_mib: 128
+
+  batch:
+    timeout: 2s
+    send_batch_size: 1024
+
+  # Do NOT force deployment.environment="demo"; preserve sender-provided values.
+  resource:
+    attributes:
+      - key: deployment.environment
+        value: "unknown"
+        action: insert
+      - key: tando.workspace
+        value: "default"
+        action: insert
+
+  # Drop noisy health/scrape probe spans before storage.
+  filter/drop_probes:
+    error_mode: ignore
+    traces:
+      span:
+        - 'attributes["http.target"] == "/health" or attributes["http.target"] == "/metrics" or attributes["url.path"] == "/health" or attributes["url.path"] == "/metrics"'
+
+  # Pre-ingest PII scrubbing (defense in depth alongside portal masking).
+  transform/redact_pii:
+    error_mode: ignore
+    log_statements:
+      - context: log
+        statements:
+          - replace_pattern(body, "(?i)(bearer\\s+)[a-z0-9\\-._~+/]+=*", "$$1[REDACTED]")
+          - replace_pattern(body, "[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}", "[EMAIL_REDACTED]")
+          - replace_pattern(body, "\\b(?:\\d[ -]*?){13,16}\\b", "[CARD_REDACTED]")
+    trace_statements:
+      - context: span
+        statements:
+          - replace_pattern(attributes["http.request.header.authorization"], ".*", "[REDACTED]")
+
+  # Keep 100% of error and slow traces (>= 500ms); sample 10% of normal traffic.
+  tail_sampling:
+    decision_wait: 5s
+    num_traces: 50000
+    expected_new_traces_per_sec: 100
+    policies:
+      - name: errors-policy
+        type: status_code
+        status_code:
+          status_codes: [ERROR]
+      - name: slow-traces-policy
+        type: latency
+        latency:
+          threshold_ms: 500
+      - name: probabilistic-normal
+        type: probabilistic
+        probabilistic:
+          sampling_percentage: 10
+
+exporters:
+  clickhouse:
+    endpoint: ${env:CLICKHOUSE_ENDPOINT}
+    username: ${env:CLICKHOUSE_USER}
+    password: ${env:CLICKHOUSE_PASSWORD}
+    database: otel
+    ttl_days: 30
+    logs_table_name: otel_logs
+    traces_table_name: otel_traces
+    metrics_table_name: otel_metrics
+    timeout: 10s
+    retry_on_failure:
+      enabled: true
+      initial_interval: 5s
+      max_interval: 30s
+      max_elapsed_time: 300s
+
+  # Optional during 7-day Grafana transition only (Tempo/Loki retirement target).
+  # prometheus:
+  #   endpoint: "0.0.0.0:8889"
+  #   namespace: tando
+
+service:
+  telemetry:
+    metrics:
+      address: 0.0.0.0:8888
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, resource, filter/drop_probes, transform/redact_pii, tail_sampling, batch]
+      exporters: [clickhouse]
+    metrics:
+      receivers: [otlp, prometheus]
+      processors: [memory_limiter, resource, batch]
+      exporters: [clickhouse]
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, resource, transform/redact_pii, batch]
+      exporters: [clickhouse]
